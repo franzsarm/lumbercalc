@@ -177,40 +177,68 @@
     .row-info { min-width: 0; flex: 1; }
     .row-name { font-weight: 700; font-size: 1.12rem; }
     .row-prices { font-size: 0.96rem; color: var(--sub); margin-top: 4px; }
+
+    .row-form-editor {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+
     .row-selected-form {
-      display: inline-block;
-      margin-top: 5px;
-      font-size: 0.88rem;
       font-weight: 700;
       color: var(--blue);
+    }
+
+    .single-form-select {
+      min-height: 34px;
+      padding: 3px 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: var(--bg);
     }
 
     .entry-box {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
+    .step-btn {
+      width: 40px;
+      height: 46px;
+      padding: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .plus-btn {
+      background: var(--green);
+      border-color: var(--green);
+      color: #06180e;
+    }
+
+    .minus-btn {
+      background: var(--card-2);
+      border-color: var(--line);
+      color: var(--red);
+    }
+
     .count-input {
-      width: 72px;
+      width: 58px;
       height: 46px;
       text-align: center;
       font-weight: 800;
       font-size: 1.15rem;
       background: var(--bg);
       padding: 4px;
-    }
-
-    .add-row-btn {
-      height: 46px;
-      padding: 0 15px;
-      background: var(--blue);
-      border-color: var(--blue);
-      color: #061424;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
     }
 
     /* Popup Modals */
@@ -228,7 +256,7 @@
 
     .modal {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       max-height: 86vh;
       background: var(--card);
       border: 1px solid var(--line);
@@ -262,32 +290,33 @@
       font-weight: 600;
     }
 
-    .choice-list {
+    .popup-bulk-box {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .choice-btn {
-      width: 100%;
-      min-height: 52px;
-      padding: 11px 14px;
+    .popup-bulk-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 1.04rem;
+      font-size: 0.95rem;
       font-weight: 700;
-      text-align: left;
     }
 
-    .choice-btn:hover, .choice-btn:active {
-      border-color: var(--blue);
-      background: #273443;
+    .popup-single-editor {
+      background: var(--card-2);
+      border: 1px solid var(--blue);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .added-list {
@@ -365,7 +394,7 @@
 <body>
   <header>
     <div class="top-row">
-      <h1 class="title">LT2 Prices</h1>
+      <h1 class="title">Sarm's LT2 Calculator</h1>
       <button class="header-add-btn" id="headerAddBtn" onclick="openPopup()">Add (0)</button>
     </div>
     <nav class="tabs">
@@ -382,11 +411,12 @@
   <div class="modal-backdrop" id="pickModal" onclick="if(event.target===this)closePickModal()">
     <div class="modal">
       <div class="modal-top">
-        <h2 id="pickTitle">Choose Option First</h2>
+        <h2 id="pickTitle">Select an Option</h2>
         <button style="min-height:40px;padding:6px 12px;cursor:pointer;" onclick="closePickModal()">✕</button>
       </div>
-      <div class="pick-msg" id="pickReason">You need to choose an option first in order to add this to your calculator.</div>
-      <div class="choice-list" id="pickChoices"></div>
+      <div class="pick-msg" id="pickReason">Please select an option to add this.</div>
+      <div id="pickBulkArea"></div>
+      <div id="pickSingleEditorArea"></div>
     </div>
   </div>
 
@@ -394,7 +424,7 @@
   <div class="modal-backdrop" id="calcModal" onclick="if(event.target===this)closePopup()">
     <div class="modal">
       <div class="modal-top">
-        <h2>Added List</h2>
+        <h2>Receipt</h2>
         <button style="min-height:40px;padding:6px 12px;cursor:pointer;" onclick="closePopup()">✕</button>
       </div>
 
@@ -641,15 +671,16 @@
       { id: "s-fill-bp", tab: "service", section: "< MISCELLANEOUS >", name: "Fill blueprints", price: 150000 }
     ];
 
-    // Cart entries keyed by `${id}::${optionKey}` -> { id, optionKey, optionLabel, unitPrice, qty }
+    // Cart entries keyed by `${id}::${optionKey}` -> { id, name, tab, optionKey, optionLabel, tag, unitPrice, qty }
     let added = {};
-    let drafts = {};
     let pendingPick = null; // { id, qty }
 
-    // Per-section selected form for item categories: { [sectionName]: "" | "gift" | "boxed" | "loose" }
+    // Per-section selected option for wood & item categories: { [`${tab}:${section}`]: "" | optionKey }
     let sectionForms = {};
-    // Per-item selected form override/current choice: { [itemId]: "" | "gift" | "boxed" | "loose" }
-    let itemForms = {};
+    // Bulk option across ALL entries in a tab ("wood" or "item"): { [tab]: "" | optionKey }
+    let allTabForms = {};
+    // Per-item / per-wood selected option: { [entryId]: "" | optionKey }
+    let entryForms = {};
 
     let tab = "welcome";
     let q = "";
@@ -698,43 +729,117 @@
       return [{ key: "service", label: "Service", tag: "", price: Number(item.price) || 0 }];
     }
 
-    // Select a form (Gift / Boxed / Loose / None) for ALL items in a single section only
-    function applySectionForm(sectionName, formKey) {
-      const cleanForm = formKey || "";
-      sectionForms[sectionName] = cleanForm;
+    function getTabOptionChoices(targetTab) {
+      if (targetTab === "wood") {
+        return [
+          { key: "uncut", label: "Uncut Truckload" },
+          { key: "cut1x1", label: "1x1cut Truckload" }
+        ];
+      }
+      if (targetTab === "item") {
+        return [
+          { key: "gift", label: "Gift" },
+          { key: "boxed", label: "Boxed" },
+          { key: "loose", label: "Loose" }
+        ];
+      }
+      return [];
+    }
 
-      const sectionItems = DEFAULT_ENTRIES.filter(e => e.tab === "item" && e.section === sectionName);
+    function secKey(targetTab, sectionName) {
+      return `${targetTab}:${sectionName}`;
+    }
+
+    function applySectionForm(targetTab, sectionName, formKey, silent = false) {
+      const cleanForm = formKey || "";
+      sectionForms[secKey(targetTab, sectionName)] = cleanForm;
+
+      const sectionItems = DEFAULT_ENTRIES.filter(e => e.tab === targetTab && e.section === sectionName);
       let appliedCount = 0;
 
       for (const item of sectionItems) {
         if (!cleanForm) {
-          itemForms[item.id] = "";
+          entryForms[item.id] = "";
           continue;
         }
         const avail = getAvailableOptions(item);
         const hasForm = avail.some(o => o.key === cleanForm);
         if (hasForm) {
-          itemForms[item.id] = cleanForm;
+          entryForms[item.id] = cleanForm;
           appliedCount++;
-        } else if (!avail.some(o => o.key === itemForms[item.id])) {
-          itemForms[item.id] = "";
+        } else if (!avail.some(o => o.key === entryForms[item.id])) {
+          entryForms[item.id] = "";
         }
       }
 
       renderMain();
 
+      if (!silent) {
+        if (!cleanForm) {
+          showToast(`${sectionName}: None`);
+        } else {
+          const optDef = getTabOptionChoices(targetTab).find(o => o.key === cleanForm);
+          const label = optDef ? optDef.label : cleanForm;
+          showToast(`${sectionName} set to ${label} (${appliedCount})`);
+        }
+      }
+    }
+
+    function applyAllTabForm(targetTab, formKey) {
+      const cleanForm = formKey || "";
+      allTabForms[targetTab] = cleanForm;
+
+      const tabSections = [...new Set(DEFAULT_ENTRIES.filter(e => e.tab === targetTab).map(e => e.section))];
+      for (const sec of tabSections) {
+        applySectionForm(targetTab, sec, cleanForm, true);
+      }
+
+      const noun = targetTab === "wood" ? "All wood" : "All items";
       if (!cleanForm) {
-        showToast(`${sectionName}: None`);
+        showToast(`${noun}: None`);
       } else {
-        const label = cleanForm.charAt(0).toUpperCase() + cleanForm.slice(1);
-        showToast(`${sectionName} set to ${label} (${appliedCount})`);
+        const optDef = getTabOptionChoices(targetTab).find(o => o.key === cleanForm);
+        const label = optDef ? optDef.label : cleanForm;
+        showToast(`${noun}: ${label}`);
+      }
+    }
+
+    function setSingleEntryForm(entryId, formKey, addIfPending = false) {
+      const item = DEFAULT_ENTRIES.find(e => e.id === entryId);
+      if (!item || (item.tab !== "item" && item.tab !== "wood")) return;
+
+      const cleanForm = formKey || "";
+      const opts = getAvailableOptions(item);
+      if (cleanForm && !opts.some(o => o.key === cleanForm)) {
+        showToast(`${item.name} option not available`, true);
+        return;
+      }
+
+      entryForms[item.id] = cleanForm;
+      renderMain();
+
+      if (addIfPending && pendingPick && pendingPick.id === item.id && cleanForm) {
+        const qty = pendingPick.qty;
+        const opt = opts.find(o => o.key === cleanForm);
+        closePickModal();
+        if (opt) {
+          setItemQuantity(item, qty, opt);
+        }
+        return;
+      }
+
+      if (cleanForm) {
+        const opt = opts.find(o => o.key === cleanForm);
+        showToast(`${item.name}: ${opt ? opt.label : cleanForm}`);
+      } else {
+        showToast(`${item.name} cleared`);
       }
     }
 
     function formatItemPriceLine(item) {
       if (item.tab === "service") return fmt(item.price);
       const opts = getAvailableOptions(item);
-      if (!opts.length) return "Not obtainable";
+      if (!opts.length) return "Unavailable";
       return opts.map(o => `${o.label}: ${fmt(o.price)}`).join(" • ");
     }
 
@@ -746,76 +851,204 @@
       return sum;
     }
 
-    function onCounterFocus(id, el) {
-      drafts[id] = "";
-      el.value = "";
+    function resolveActiveOption(item) {
+      const opts = getAvailableOptions(item);
+      if (!opts.length) return null;
+      if (item.tab === "service") return opts[0];
+
+      const chosenKey = entryForms[item.id] || sectionForms[secKey(item.tab, item.section)] || "";
+      if (chosenKey) {
+        const found = opts.find(o => o.key === chosenKey);
+        if (found) return found;
+      }
+
+      for (const entry of Object.values(added)) {
+        if (entry.id === item.id) {
+          const found = opts.find(o => o.key === entry.optionKey);
+          if (found) return found;
+        }
+      }
+
+      return null;
     }
 
-    function onCounterInput(id, val) {
-      drafts[id] = val.replace(/[^\d]/g, "");
-    }
-
-    function commitAdd(id) {
+    function stepQty(id, delta) {
       const item = DEFAULT_ENTRIES.find(e => e.id === id);
       if (!item) return;
 
-      const el = document.getElementById("inp-" + id);
-      const raw = el ? el.value : (drafts[id] ?? "");
-      const num = parseInt(String(raw).trim(), 10);
+      const curQty = getTotalQtyForId(id);
+      const nextQty = Math.max(0, curQty + delta);
 
-      if (!num || num <= 0) {
-        for (const k of Object.keys(added)) {
-          if (added[k].id === id) delete added[k];
-        }
-        drafts[id] = "";
-        if (el) {
-          el.value = "";
-          el.placeholder = "";
-        }
-        updateHeaderBadge();
-        renderPopup();
-        showToast("Cleared");
+      if (nextQty === 0) {
+        removeIdFromReceipt(id);
         return;
       }
 
       const opts = getAvailableOptions(item);
       if (!opts.length) {
-        showToast("Not obtainable", true);
+        showToast("Unavailable", true);
         return;
       }
 
-      if (item.tab === "service") {
-        finalizeAddWithOption(item, num, opts[0]);
+      const activeOpt = resolveActiveOption(item);
+      if (activeOpt) {
+        setItemQuantity(item, nextQty, activeOpt);
         return;
       }
 
-      // If item has a selected form (e.g., from its category selector) and it's obtainable on this item, add directly
-      if (item.tab === "item") {
-        const chosenKey = itemForms[item.id] || sectionForms[item.section] || "";
-        const matchedOpt = opts.find(o => o.key === chosenKey);
-        if (matchedOpt) {
-          finalizeAddWithOption(item, num, matchedOpt);
-          return;
-        }
+      openPickModal(item, nextQty, opts);
+    }
+
+    function onCounterFocus(id, el) {
+      el.value = "";
+    }
+
+    function onCounterTyped(id, rawVal) {
+      const item = DEFAULT_ENTRIES.find(e => e.id === id);
+      if (!item) return;
+
+      const cleaned = String(rawVal ?? "").replace(/[^\d]/g, "");
+      const el = document.getElementById("inp-" + id);
+      if (el && el.value !== cleaned) {
+        el.value = cleaned;
+      }
+
+      if (cleaned === "") {
+        removeIdFromReceipt(id, false);
+        return;
+      }
+
+      const num = parseInt(cleaned, 10);
+      if (!num || num <= 0) {
+        removeIdFromReceipt(id, false);
+        return;
+      }
+
+      const opts = getAvailableOptions(item);
+      if (!opts.length) {
+        showToast("Unavailable", true);
+        return;
+      }
+
+      const activeOpt = resolveActiveOption(item);
+      if (activeOpt) {
+        setItemQuantity(item, num, activeOpt, false);
+        return;
       }
 
       openPickModal(item, num, opts);
+    }
+
+    function removeIdFromReceipt(id, clearInput = true) {
+      let removedAny = false;
+      for (const k of Object.keys(added)) {
+        if (added[k].id === id) {
+          delete added[k];
+          removedAny = true;
+        }
+      }
+      if (clearInput) {
+        const el = document.getElementById("inp-" + id);
+        if (el) el.value = "";
+      }
+      updateHeaderBadge();
+      renderPopup();
+      if (removedAny) showToast("Removed");
     }
 
     function openPickModal(item, qty, opts) {
       pendingPick = { id: item.id, qty };
       document.getElementById("pickTitle").textContent = item.name;
       document.getElementById("pickReason").textContent =
-        `You need to choose first in order to add ${qty}x ${item.name} to your calculator.`;
+        `Please pick an option to add ${qty}x ${item.name}.`;
 
-      document.getElementById("pickChoices").innerHTML = opts.map(o => `
-        <button class="choice-btn" onclick="selectPickOption('${o.key}')">
-          <span>${esc(o.label)}</span>
-          <span style="color:var(--green);">${fmt(o.price)}</span>
-        </button>
-      `).join("");
+      const bulkArea = document.getElementById("pickBulkArea");
+      const singleEditorArea = document.getElementById("pickSingleEditorArea");
+
+      if (item.tab === "item" || item.tab === "wood") {
+        const choices = getTabOptionChoices(item.tab);
+        const curSecForm = sectionForms[secKey(item.tab, item.section)] || "";
+        const curAllForm = allTabForms[item.tab] || "";
+        const allLabel = item.tab === "wood" ? "All wood:" : "All items:";
+
+        const categoryRowHtml = item.tab === "item" ? `
+          <div class="popup-bulk-row">
+            <span>All in ${esc(item.section)}:</span>
+            <select class="sec-bulk-select" onchange="onPopupCategorySelect('${item.tab}', '${esc(item.section)}', this.value)">
+              <option value="" ${curSecForm === "" ? "selected" : ""}>None</option>
+              ${choices.map(c => `<option value="${c.key}" ${curSecForm === c.key ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
+            </select>
+          </div>
+        ` : "";
+
+        bulkArea.innerHTML = `
+          <div class="popup-bulk-box">
+            ${categoryRowHtml}
+            <div class="popup-bulk-row">
+              <span>${allLabel}</span>
+              <select class="sec-bulk-select" onchange="onPopupAllTabSelect('${item.tab}', this.value)">
+                <option value="" ${curAllForm === "" ? "selected" : ""}>None</option>
+                ${choices.map(c => `<option value="${c.key}" ${curAllForm === c.key ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        `;
+
+        const curEntryForm = entryForms[item.id] || "";
+        singleEditorArea.innerHTML = `
+          <div class="popup-single-editor">
+            <div class="popup-bulk-row">
+              <span>${esc(item.name)}:</span>
+              <select class="single-form-select" onchange="setSingleEntryForm('${item.id}', this.value, true)">
+                <option value="" ${curEntryForm === "" ? "selected" : ""}>None</option>
+                ${opts.map(o => `<option value="${o.key}" ${curEntryForm === o.key ? "selected" : ""}>${esc(o.label)} (${fmt(o.price)})</option>`).join("")}
+              </select>
+            </div>
+            <div style="font-size:0.84rem;color:var(--sub);">Changes only ${esc(item.name)}.</div>
+          </div>
+        `;
+      } else {
+        bulkArea.innerHTML = "";
+        singleEditorArea.innerHTML = "";
+      }
 
       document.getElementById("pickModal").classList.add("open");
+    }
+
+    function onPopupCategorySelect(targetTab, sectionName, formKey) {
+      applySectionForm(targetTab, sectionName, formKey);
+      if (pendingPick && formKey) {
+        const item = DEFAULT_ENTRIES.find(e => e.id === pendingPick.id);
+        const qty = pendingPick.qty;
+        closePickModal();
+        if (item) {
+          const opt = getAvailableOptions(item).find(o => o.key === formKey);
+          if (opt) {
+            setItemQuantity(item, qty, opt);
+          } else {
+            showToast(`${item.name} cannot use that option`, true);
+            openPickModal(item, qty, getAvailableOptions(item));
+          }
+        }
+      }
+    }
+
+    function onPopupAllTabSelect(targetTab, formKey) {
+      applyAllTabForm(targetTab, formKey);
+      if (pendingPick && formKey) {
+        const item = DEFAULT_ENTRIES.find(e => e.id === pendingPick.id);
+        const qty = pendingPick.qty;
+        closePickModal();
+        if (item) {
+          const opt = getAvailableOptions(item).find(o => o.key === formKey);
+          if (opt) {
+            setItemQuantity(item, qty, opt);
+          } else {
+            showToast(`${item.name} cannot use that option`, true);
+            openPickModal(item, qty, getAvailableOptions(item));
+          }
+        }
+      }
     }
 
     function closePickModal() {
@@ -823,25 +1056,11 @@
       document.getElementById("pickModal").classList.remove("open");
     }
 
-    function selectPickOption(optionKey) {
-      if (!pendingPick) return;
-      const item = DEFAULT_ENTRIES.find(e => e.id === pendingPick.id);
-      const qty = pendingPick.qty;
-      closePickModal();
-      if (!item) return;
-
-      const opt = getAvailableOptions(item).find(o => o.key === optionKey);
-      if (!opt) return;
-
-      if (item.tab === "item") {
-        itemForms[item.id] = opt.key;
-        renderMain();
+    function setItemQuantity(item, qty, opt, syncInput = true) {
+      for (const k of Object.keys(added)) {
+        if (added[k].id === item.id) delete added[k];
       }
 
-      finalizeAddWithOption(item, qty, opt);
-    }
-
-    function finalizeAddWithOption(item, qty, opt) {
       const cartKey = `${item.id}::${opt.key}`;
       added[cartKey] = {
         id: item.id,
@@ -854,21 +1073,23 @@
         qty
       };
 
-      drafts[item.id] = "";
-      const el = document.getElementById("inp-" + item.id);
-      if (el) {
-        el.value = "";
-        const tot = getTotalQtyForId(item.id);
-        el.placeholder = tot ? String(tot) : "";
+      if (syncInput) {
+        const el = document.getElementById("inp-" + item.id);
+        if (el) el.value = String(qty);
       }
 
       updateHeaderBadge();
       renderPopup();
-      showToast(`Added ${qty}x ${opt.label}`);
+      showToast(`${qty}x ${opt.label} added`);
     }
 
     function removeAdded(cartKey) {
+      const removedEntry = added[cartKey];
       delete added[cartKey];
+      if (removedEntry && getTotalQtyForId(removedEntry.id) === 0) {
+        const el = document.getElementById("inp-" + removedEntry.id);
+        if (el) el.value = "";
+      }
       updateHeaderBadge();
       renderMain();
       renderPopup();
@@ -876,7 +1097,6 @@
 
     function clearAll() {
       added = {};
-      drafts = {};
       updateHeaderBadge();
       renderMain();
       renderPopup();
@@ -903,8 +1123,8 @@
           <div class="sec">
             <div class="sec-head">Welcome</div>
             <div class="row"><div class="row-info"><div class="row-name">Wood</div><div class="row-prices">Uncut Truckload • 1x1cut Truckload</div></div></div>
-            <div class="row"><div class="row-info"><div class="row-name">Item</div><div class="row-prices">Gift • Boxed • Loose (select per category or per item)</div></div></div>
-            <div class="row"><div class="row-info"><div class="row-name">Service</div><div class="row-prices">1 price each</div></div></div>
+            <div class="row"><div class="row-info"><div class="row-name">Item</div><div class="row-prices">Gift • Boxed • Loose</div></div></div>
+            <div class="row"><div class="row-info"><div class="row-name">Service</div><div class="row-prices">Fixed price each</div></div></div>
           </div>
         `;
         return;
@@ -918,24 +1138,35 @@
       );
       const activeSecs = [...new Set(filtered.map(e => e.section))];
 
+      const hasOptionSelector = tab === "item" || tab === "wood";
+      const tabChoices = getTabOptionChoices(tab);
+      const curAllForm = allTabForms[tab] || "";
+      const allPrefix = tab === "wood" ? "All Wood" : "All Items";
+
+      const allTabControl = hasOptionSelector ? `
+        <select title="${allPrefix}" onchange="applyAllTabForm('${tab}', this.value)">
+          <option value="" ${curAllForm === "" ? "selected" : ""}>${allPrefix}: None</option>
+          ${tabChoices.map(c => `<option value="${c.key}" ${curAllForm === c.key ? "selected" : ""}>${allPrefix}: ${esc(c.label)}</option>`).join("")}
+        </select>
+      ` : "";
+
       main.innerHTML = `
         <div class="bar">
           <input type="text" placeholder="Search..." value="${esc(q)}" oninput="q=this.value;renderMain()" />
+          ${allTabControl}
           <select onchange="secFilter=this.value;renderMain()">
             <option value="ALL">All</option>
             ${secs.map(s => `<option value="${esc(s)}" ${secFilter === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
           </select>
         </div>
         ${activeSecs.map(s => {
-          const curSecForm = sectionForms[s] || "";
-          const bulkControl = tab === "item" ? `
+          const curSecForm = sectionForms[secKey(tab, s)] || "";
+          const bulkControl = hasOptionSelector ? `
             <div class="sec-bulk-wrap">
               <span>All in ${esc(s)}:</span>
-              <select class="sec-bulk-select" onchange="applySectionForm('${esc(s)}', this.value)">
+              <select class="sec-bulk-select" onchange="applySectionForm('${tab}', '${esc(s)}', this.value)">
                 <option value="" ${curSecForm === "" ? "selected" : ""}>None</option>
-                <option value="gift" ${curSecForm === "gift" ? "selected" : ""}>Gift</option>
-                <option value="boxed" ${curSecForm === "boxed" ? "selected" : ""}>Boxed</option>
-                <option value="loose" ${curSecForm === "loose" ? "selected" : ""}>Loose</option>
+                ${tabChoices.map(c => `<option value="${c.key}" ${curSecForm === c.key ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
               </select>
             </div>
           ` : "";
@@ -947,34 +1178,41 @@
                 ${bulkControl}
               </div>
               ${filtered.filter(e => e.section === s).map(item => {
-                const curAdded = getTotalQtyForId(item.id) || "";
+                const curQty = getTotalQtyForId(item.id);
                 const priceTxt = formatItemPriceLine(item);
                 const opts = getAvailableOptions(item);
-                const activeFormKey = itemForms[item.id] || "";
+                const activeFormKey = entryForms[item.id] || "";
                 const activeOpt = opts.find(o => o.key === activeFormKey);
-                const selectedBadge = (item.tab === "item" && activeOpt)
-                  ? `<div class="row-selected-form">Selected: ${esc(activeOpt.label)} (${fmt(activeOpt.price)})</div>`
-                  : "";
+
+                const entryFormRow = (item.tab === "item" || item.tab === "wood") && opts.length ? `
+                  <div class="row-form-editor">
+                    ${activeOpt ? `<span class="row-selected-form">${esc(activeOpt.label)} (${fmt(activeOpt.price)})</span>` : ""}
+                    <select class="single-form-select" onchange="setSingleEntryForm('${item.id}', this.value)">
+                      <option value="" ${activeFormKey === "" ? "selected" : ""}>None</option>
+                      ${opts.map(o => `<option value="${o.key}" ${activeFormKey === o.key ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
+                    </select>
+                  </div>
+                ` : "";
 
                 return `
                   <div class="row">
                     <div class="row-info">
                       <div class="row-name">${esc(item.name)}</div>
                       <div class="row-prices">${priceTxt}</div>
-                      ${selectedBadge}
+                      ${entryFormRow}
                     </div>
                     <div class="entry-box">
+                      <button type="button" class="step-btn plus-btn" onclick="stepQty('${item.id}', 1)">+</button>
                       <input
                         id="inp-${item.id}"
                         class="count-input"
                         type="text"
                         inputmode="numeric"
-                        placeholder="${curAdded}"
+                        value="${curQty > 0 ? curQty : ""}"
                         onfocus="onCounterFocus('${item.id}', this)"
-                        oninput="onCounterInput('${item.id}', this.value)"
-                        onkeydown="if(event.key==='Enter'){event.preventDefault();commitAdd('${item.id}');}"
+                        oninput="onCounterTyped('${item.id}', this.value)"
                       />
-                      <button class="add-row-btn" onclick="commitAdd('${item.id}')">Add</button>
+                      <button type="button" class="step-btn minus-btn" onclick="stepQty('${item.id}', -1)">−</button>
                     </div>
                   </div>
                 `;
@@ -991,7 +1229,7 @@
 
       let total = 0;
       if (!items.length) {
-        box.innerHTML = `<div style="font-size:1rem;color:var(--sub);">Nothing added yet.</div>`;
+        box.innerHTML = `<div style="font-size:1rem;color:var(--sub);">No items yet.</div>`;
       } else {
         box.innerHTML = items.map(([cartKey, entry]) => {
           const line = entry.unitPrice * entry.qty;
@@ -1015,7 +1253,7 @@
     function copyDiscord() {
       const entries = Object.values(added);
       if (!entries.length) {
-        showToast("Nothing added", true);
+        showToast("No items to copy", true);
         return;
       }
 
