@@ -6,13 +6,13 @@
   <title>Sarm's LT2 Calculator&Prices.</title>
   <style>
     :root {
-      --bg: #10151b;
-      --card: #182029;
-      --card-2: #212c38;
-      --line: #2c3a49;
-      --text: #eef3f8;
-      --sub: #a8bdd2;
-      --blue: #4da3ff;
+      --bg: #000000;
+      --card: #06090f;
+      --card-2: #0c1422;
+      --line: #172742;
+      --text: #f2f6fc;
+      --sub: #9cb3d1;
+      --blue: #3b82f6;
       --green: #34c77b;
       --red: #ff6b6b;
       --warn: #f5b841;
@@ -25,7 +25,7 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-size: 17px;
+      font-size: 16px;
       line-height: 1.4;
     }
 
@@ -35,21 +35,54 @@
       z-index: 20;
       background: var(--card);
       border-bottom: 1px solid var(--line);
-      padding: 12px 14px 0;
-    }
-
-    .top-row {
+      padding: 8px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    header::-webkit-scrollbar { display: none; }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
     }
 
     .title {
-      font-size: 1.3rem;
+      font-size: 1.15rem;
       font-weight: 800;
       margin: 0;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tab {
+      background: var(--bg);
+      color: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 12px;
+      min-height: 38px;
+      font: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tab.active {
+      background: rgba(59, 130, 246, 0.16);
+      color: var(--text);
+      border-color: var(--blue);
     }
 
     .header-add-btn {
@@ -57,39 +90,14 @@
       border: 1px solid var(--green);
       color: #06180e;
       border-radius: 8px;
-      padding: 9px 16px;
-      min-height: 44px;
+      padding: 7px 13px;
+      min-height: 38px;
       font: inherit;
-      font-size: 1rem;
+      font-size: 0.94rem;
       font-weight: 800;
       cursor: pointer;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .tabs::-webkit-scrollbar { display: none; }
-
-    .tab {
-      background: var(--bg);
-      color: var(--sub);
-      border: 1px solid var(--line);
-      border-bottom: none;
-      border-radius: 8px 8px 0 0;
-      padding: 10px 16px;
-      font: inherit;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
       white-space: nowrap;
-    }
-    .tab.active {
-      background: var(--card-2);
-      color: var(--text);
-      border-color: var(--blue);
+      flex-shrink: 0;
     }
 
     main {
@@ -115,15 +123,15 @@
 
     .bar input {
       flex: 1 1 180px;
-      min-height: 46px;
-      padding: 9px 14px;
-      font-size: 1.02rem;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 1rem;
     }
 
     .bar select {
-      min-height: 46px;
-      padding: 9px 12px;
-      font-size: 1rem;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
     }
 
     .sec {
@@ -151,7 +159,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 700;
       color: var(--sub);
     }
@@ -159,7 +167,7 @@
     .sec-bulk-select {
       min-height: 36px;
       padding: 4px 10px;
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 700;
       background: var(--bg);
     }
@@ -170,13 +178,23 @@
       justify-content: space-between;
       gap: 12px;
       padding: 12px 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.14);
     }
     .row:last-child { border-bottom: none; }
+    .row.wood-row {
+      border-left: 3px solid var(--wood-accent, var(--blue));
+      padding-left: 12px;
+    }
 
     .row-info { min-width: 0; flex: 1; }
-    .row-name { font-weight: 700; font-size: 1.12rem; }
-    .row-prices { font-size: 0.96rem; color: var(--sub); margin-top: 4px; }
+    .row-name { font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
+    .row-name.wood-raw {
+      font-size: 1.5rem;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: 0.01em;
+    }
+    .row-prices { font-size: 0.95rem; color: var(--sub); margin-top: 5px; }
 
     .row-form-editor {
       display: flex;
@@ -190,6 +208,7 @@
     .row-selected-form {
       font-weight: 700;
       color: var(--blue);
+      font-size: 0.9rem;
     }
 
     .single-form-select {
@@ -209,9 +228,9 @@
 
     .step-btn {
       width: 40px;
-      height: 46px;
+      height: 44px;
       padding: 0;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -233,20 +252,19 @@
 
     .count-input {
       width: 58px;
-      height: 46px;
+      height: 44px;
       text-align: center;
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       background: var(--bg);
       padding: 4px;
     }
 
-    /* Popup Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.72);
+      background: rgba(0, 0, 0, 0.8);
       z-index: 50;
       padding: 14px;
       align-items: center;
@@ -259,13 +277,14 @@
       max-width: 520px;
       max-height: 86vh;
       background: var(--card);
-      border: 1px solid var(--line);
+      border: 1px solid var(--blue);
       border-radius: 12px;
       padding: 16px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       overflow-y: auto;
+      font-size: 1rem;
     }
 
     .modal-top {
@@ -277,20 +296,21 @@
 
     .modal-top h2 {
       margin: 0;
-      font-size: 1.22rem;
+      font-size: 1.2rem;
     }
 
     .pick-msg {
-      background: rgba(245, 184, 65, 0.14);
-      border: 1px solid var(--warn);
-      color: var(--warn);
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid var(--blue);
+      color: #93c5fd;
       border-radius: 8px;
       padding: 10px 12px;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       font-weight: 600;
     }
 
-    .popup-bulk-box {
+    .popup-bulk-box,
+    .popup-single-editor {
       background: var(--card-2);
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -298,7 +318,9 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      font-size: 0.95rem;
     }
+    .popup-single-editor { border-color: var(--blue); }
 
     .popup-bulk-row {
       display: flex;
@@ -307,16 +329,7 @@
       gap: 10px;
       font-size: 0.95rem;
       font-weight: 700;
-    }
-
-    .popup-single-editor {
-      background: var(--card-2);
-      border: 1px solid var(--blue);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .added-list {
@@ -325,6 +338,7 @@
       gap: 8px;
       max-height: 46vh;
       overflow-y: auto;
+      font-size: 0.98rem;
     }
 
     .added-item {
@@ -335,20 +349,20 @@
       background: var(--card-2);
       padding: 10px 12px;
       border-radius: 8px;
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
 
     .rm-btn {
-      min-height: 38px;
+      min-height: 36px;
       padding: 6px 12px;
       color: var(--red);
       cursor: pointer;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 700;
     }
 
     .total-line {
-      font-size: 1.6rem;
+      font-size: 1.5rem;
       font-weight: 800;
       color: var(--green);
     }
@@ -360,8 +374,8 @@
 
     .modal-actions button {
       flex: 1;
-      min-height: 46px;
-      font-size: 1.02rem;
+      min-height: 44px;
+      font-size: 1rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -374,16 +388,16 @@
 
     .toast {
       position: fixed;
-      top: 72px;
+      top: 64px;
       right: 14px;
-      background: var(--green);
-      color: #06180e;
+      background: var(--blue);
+      color: #ffffff;
       font-weight: 800;
       padding: 9px 14px;
       border-radius: 8px;
       display: none;
       z-index: 70;
-      font-size: 0.96rem;
+      font-size: 0.95rem;
     }
     .toast.warn {
       background: var(--warn);
@@ -393,45 +407,40 @@
 </head>
 <body>
   <header>
-    <div class="top-row">
-      <h1 class="title">Sarm's LT2 Calculator</h1>
-      <button class="header-add-btn" id="headerAddBtn" onclick="openPopup()">Add (0)</button>
+    <div class="header-left">
+      <h1 class="title">LT2 Prices</h1>
+      <nav class="tabs">
+        <button class="tab active" data-tab="welcome" onclick="setTab('welcome')">Welcome!</button>
+        <button class="tab" data-tab="wood" onclick="setTab('wood')">Wood</button>
+        <button class="tab" data-tab="item" onclick="setTab('item')">Item</button>
+        <button class="tab" data-tab="service" onclick="setTab('service')">Service</button>
+      </nav>
     </div>
-    <nav class="tabs">
-      <button class="tab active" data-tab="welcome" onclick="setTab('welcome')">Welcome!</button>
-      <button class="tab" data-tab="wood" onclick="setTab('wood')">Wood</button>
-      <button class="tab" data-tab="item" onclick="setTab('item')">Item</button>
-      <button class="tab" data-tab="service" onclick="setTab('service')">Service</button>
-    </nav>
+    <button class="header-add-btn" id="headerAddBtn" onclick="openPopup()">Add (0)</button>
   </header>
 
   <main id="main"></main>
 
-  <!-- Popup that appears when you need to choose an option before adding to calculator -->
   <div class="modal-backdrop" id="pickModal" onclick="if(event.target===this)closePickModal()">
     <div class="modal">
       <div class="modal-top">
         <h2 id="pickTitle">Select an Option</h2>
         <button style="min-height:40px;padding:6px 12px;cursor:pointer;" onclick="closePickModal()">✕</button>
       </div>
-      <div class="pick-msg" id="pickReason">Please select an option to add this.</div>
+      <div class="pick-msg" id="pickReason">Please pick an option to add this.</div>
       <div id="pickBulkArea"></div>
       <div id="pickSingleEditorArea"></div>
     </div>
   </div>
 
-  <!-- Popup of all added Wood / Item / Service to calculate & copy -->
   <div class="modal-backdrop" id="calcModal" onclick="if(event.target===this)closePopup()">
     <div class="modal">
       <div class="modal-top">
         <h2>Receipt</h2>
         <button style="min-height:40px;padding:6px 12px;cursor:pointer;" onclick="closePopup()">✕</button>
       </div>
-
       <div class="added-list" id="addedList"></div>
-
       <div class="total-line" id="popupTotal">$0</div>
-
       <div class="modal-actions">
         <button class="copy-btn" onclick="copyDiscord()">Copy</button>
         <button style="color:var(--red);" onclick="clearAll()">Clear</button>
@@ -442,13 +451,33 @@
   <div class="toast" id="toast">Copied</div>
 
   <script>
-    // =========================================================================
-    // EDIT PRICES IN CODE:
-    // - Wood: uncut, cut1x1 (Truckload)
-    // - Item (including Axes): giftPrice, boxedPrice, loosePrice
-    //   Set a form to null if NOT obtainable in that form (it will be hidden).
-    // - Service: price
-    // =========================================================================
+    // ==================== EDITABLE DATA (COLORS & PRICES) ====================
+    const WOOD_COLORS = {
+      // < GENERAL >
+      "w-oak":         "rgb(214, 152, 114)",
+      "w-elm":         "rgb(238, 192, 156)",
+      "w-walnut":      "rgb(156, 102, 68)",
+      "w-cherry":      "rgb(196, 96, 96)",
+      "w-pine":        "rgb(218, 200, 158)",
+      "w-fir":         "rgb(218, 200, 158)",
+      "w-lava":        "rgb(255, 56, 56)",
+      "w-birch":       "rgb(214, 214, 214)",
+      "w-zombie":      "rgb(76, 178, 90)",
+      "w-gold":        "rgb(236, 168, 72)",
+      "w-koa":         "rgb(184, 108, 66)",
+      "w-frost":       "rgb(159, 243, 233)",
+      "w-cavecrawler": "rgb(82, 112, 255)",
+      "w-snowglow":    "rgb(255, 255, 56)",
+      "w-palm":        "rgb(228, 222, 192)",
+      "w-phantom":     "#cf66ff",
+
+      // < LIMITED >
+      "w-bluespruce":  "rgb(168, 184, 206)",
+      "w-spook":       "#c96a3e",
+      "w-sinister":    "#ff7b1c",
+      "w-maple":       "rgb(174, 162, 160)"
+    };
+
     const DEFAULT_ENTRIES = [
       // WOOD - < GENERAL >
       { id: "w-oak", tab: "wood", section: "< GENERAL >", name: "Oak", uncut: 50000, cut1x1: 70000 },
@@ -486,7 +515,6 @@
       { id: "i-spearmint-axe", tab: "item", section: "< AXES >", name: "Spearmint Axe", giftPrice: 20000, boxedPrice: 20000, loosePrice: 20000 },
       { id: "i-refined-axe", tab: "item", section: "< AXES >", name: "Refined Axe", giftPrice: 35000, boxedPrice: 35000, loosePrice: 35000 },
       { id: "i-inverse-axe", tab: "item", section: "< AXES >", name: "Inverse Axe", giftPrice: 32000, boxedPrice: 32000, loosePrice: 32000 },
-      // Quest / non-gift axes (Boxed & Loose only)
       { id: "i-alpha-axe", tab: "item", section: "< AXES >", name: "Alpha Axe of Testing", giftPrice: null, boxedPrice: 20000, loosePrice: 20000 },
       { id: "i-beta-axe", tab: "item", section: "< AXES >", name: "Beta Axe of Bosses", giftPrice: null, boxedPrice: 20000, loosePrice: 20000 },
       { id: "i-rukiry-axe", tab: "item", section: "< AXES >", name: "Rukiry Axe", giftPrice: null, boxedPrice: 12500, loosePrice: 12500 },
@@ -538,40 +566,40 @@
 
       // ITEM - < FOOD >
       { id: "i-ham", tab: "item", section: "< FOOD >", name: "Ham", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-turkey", tab: "item", section: "< FOOD >", name: "Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-blue-turkey", tab: "item", section: "< FOOD >", name: "Blue Bone Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-green-turkey", tab: "item", section: "< FOOD >", name: "Green Bone Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-cranberry", tab: "item", section: "< FOOD >", name: "Can of Cranberry Sauce", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-pink-turkey", tab: "item", section: "< FOOD >", name: "Pink Bone Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-turkey-leftovers", tab: "item", section: "< FOOD >", name: "Turkey Leftovers", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-spicy-turkey", tab: "item", section: "< FOOD >", name: "Spicy Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-big-turkey", tab: "item", section: "< FOOD >", name: "BIG Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-sparkle-turkey", tab: "item", section: "< FOOD >", name: "Sparkle Time Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-mashed-potatoes", tab: "item", section: "< FOOD >", name: "Can of Mashed Potatoes", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-apple-pie", tab: "item", section: "< FOOD >", name: "Apple Pie", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-sack-bread", tab: "item", section: "< FOOD >", name: "Sack of Bread", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-orange-turkey", tab: "item", section: "< FOOD >", name: "Orange Bone Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-stuffing", tab: "item", section: "< FOOD >", name: "Can of Stuffing", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-pumpkin-pie", tab: "item", section: "< FOOD >", name: "Pumpkin Pie", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-purple-turkey", tab: "item", section: "< FOOD >", name: "Purple Bone Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-cherry-pie", tab: "item", section: "< FOOD >", name: "Cherry Pie", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-croissant", tab: "item", section: "< FOOD >", name: "Bag Of Croissant", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-black-turkey", tab: "item", section: "< FOOD >", name: "Black Bone Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-pecan-pie", tab: "item", section: "< FOOD >", name: "Pecan Pie", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-yellow-turkey", tab: "item", section: "< FOOD >", name: "Yellow Bone Turkey", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-blueberry-pie", tab: "item", section: "< FOOD >", name: "Blueberry Pie", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-turkey", tab: "item", section: "< FOOD >", name: "Turkey", giftPrice: 0, boxedPrice: null, loosePrice: 0 },
+      { id: "i-blue-turkey", tab: "item", section: "< FOOD >", name: "Blue Bone Turkey", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-green-turkey", tab: "item", section: "< FOOD >", name: "Green Bone Turkey", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-cranberry", tab: "item", section: "< FOOD >", name: "Can of Cranberry Sauce", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-pink-turkey", tab: "item", section: "< FOOD >", name: "Pink Bone Turkey", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-turkey-leftovers", tab: "item", section: "< FOOD >", name: "Turkey Leftovers", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-spicy-turkey", tab: "item", section: "< FOOD >", name: "Spicy Turkey", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-big-turkey", tab: "item", section: "< FOOD >", name: "BIG Turkey", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-sparkle-turkey", tab: "item", section: "< FOOD >", name: "Sparkle Time Turkey", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-mashed-potatoes", tab: "item", section: "< FOOD >", name: "Can of Mashed Potatoes", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-apple-pie", tab: "item", section: "< FOOD >", name: "Apple Pie", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-sack-bread", tab: "item", section: "< FOOD >", name: "Sack of Bread", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-orange-turkey", tab: "item", section: "< FOOD >", name: "Orange Bone Turkey", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-stuffing", tab: "item", section: "< FOOD >", name: "Can of Stuffing", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-pumpkin-pie", tab: "item", section: "< FOOD >", name: "Pumpkin Pie", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-purple-turkey", tab: "item", section: "< FOOD >", name: "Purple Bone Turkey", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-cherry-pie", tab: "item", section: "< FOOD >", name: "Cherry Pie", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-croissant", tab: "item", section: "< FOOD >", name: "Bag Of Croissant", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-black-turkey", tab: "item", section: "< FOOD >", name: "Black Bone Turkey", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-pecan-pie", tab: "item", section: "< FOOD >", name: "Pecan Pie", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-yellow-turkey", tab: "item", section: "< FOOD >", name: "Yellow Bone Turkey", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-blueberry-pie", tab: "item", section: "< FOOD >", name: "Blueberry Pie", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
 
       // ITEM - < FINE ART >
-      { id: "i-art-06", tab: "item", section: "< FINE ART >", name: "06 in Full Context", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-art-06", tab: "item", section: "< FINE ART >", name: "Modern Painting", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-art-burnt", tab: "item", section: "< FINE ART >", name: "Burnt Painting", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-art-ice", tab: "item", section: "< FINE ART >", name: "Block of Ice", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-art-pixel", tab: "item", section: "< FINE ART >", name: "Pixelated painting", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-art-rare-pixel", tab: "item", section: "< FINE ART >", name: "Rare Pixelated Painting", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-art-pixel", tab: "item", section: "< FINE ART >", name: "Pixelated Painting", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-art-rare-pixel", tab: "item", section: "< FINE ART >", name: "Pixelated Painting(rare)", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-art-portrait", tab: "item", section: "< FINE ART >", name: "Self Portrait", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-art-bell", tab: "item", section: "< FINE ART >", name: "Bell", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-art-bold-brash", tab: "item", section: "< FINE ART >", name: "Bold and Brash", giftPrice: null, boxedPrice: 325000, loosePrice: 325000 },
-      { id: "i-art-gloomy", tab: "item", section: "< FINE ART >", name: "Gloomy Seascape at Dusk", giftPrice: null, boxedPrice: 110000, loosePrice: 110000 },
-      { id: "i-art-pineapple", tab: "item", section: "< FINE ART >", name: "Pineapple", giftPrice: null, boxedPrice: 60000, loosePrice: 60000 },
+      { id: "i-art-gloomy", tab: "item", section: "< FINE ART >", name: "Gloomy Painting", giftPrice: null, boxedPrice: 110000, loosePrice: 110000 },
+      { id: "i-art-pineapple", tab: "item", section: "< FINE ART >", name: "Pineapple Painting", giftPrice: null, boxedPrice: 60000, loosePrice: 60000 },
       { id: "i-art-cornucopia", tab: "item", section: "< FINE ART >", name: "Cornucopia", giftPrice: null, boxedPrice: 200000, loosePrice: 200000 },
 
       // ITEM - < GAMES >
@@ -591,7 +619,7 @@
       { id: "i-cube", tab: "item", section: "< HOME >", name: "Numbered Cube", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-toilet", tab: "item", section: "< HOME >", name: "Golden Toilet", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-snowball", tab: "item", section: "< HOME >", name: "Snowball", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-quackert", tab: "item", section: "< HOME >", name: "Quackert", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
+      { id: "i-quackert", tab: "item", section: "< HOME >", name: "Duck", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-cone", tab: "item", section: "< HOME >", name: "Traffic Cone", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-plate", tab: "item", section: "< HOME >", name: "Plate", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-cocoa", tab: "item", section: "< HOME >", name: "Mug of Cocoa", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
@@ -601,18 +629,18 @@
       { id: "i-malicious-duck", tab: "item", section: "< HOME >", name: "Malicious Duck", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
 
       // ITEM - < PUMPKINS >
-      { id: "i-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Pumpkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-dark-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Dark Pumpkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-strange-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Strange Pumpkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-cursed-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Cursed Pumpkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-lumbkin", tab: "item", section: "< PUMPKINS >", name: "Lumbkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-ghastly-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Ghostly Pumpkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-rosea-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Rosea Flamma Pumpkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-boreal-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Boreal Pumpkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-gloomy-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Gloomy Pumpkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-ordinary-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Ordinary Pumpkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-jack-o-melon", tab: "item", section: "< PUMPKINS >", name: "Jack-O'-Melon", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
-      { id: "i-carved-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Carved Pumpkin", giftPrice: null, boxedPrice: null, loosePrice: 65000 },
+      { id: "i-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-dark-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Dark Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-strange-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Strange Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-cursed-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Cursed Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-lumbkin", tab: "item", section: "< PUMPKINS >", name: "Lumbkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-ghastly-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Ghostly Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-rosea-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Rosea Flamma Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-boreal-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Boreal Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-gloomy-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Gloomy Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-ordinary-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Ordinary Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-jack-o-melon", tab: "item", section: "< PUMPKINS >", name: "Jack-O'-Melon", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
+      { id: "i-carved-pumpkin", tab: "item", section: "< PUMPKINS >", name: "Carved Pumpkin", giftPrice: null, boxedPrice: 60000, loosePrice: 65000 },
 
       // ITEM - < WOBBLE BOBBLES >
       { id: "i-wobblebobble", tab: "item", section: "< WOBBLE BOBBLES >", name: "Wobblebobble", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
@@ -628,14 +656,14 @@
       { id: "i-snobble-frobble", tab: "item", section: "< WOBBLE BOBBLES >", name: "Snobble Frobble", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
 
       // ITEM - < VEHICLES >
-      { id: "i-sleigh", tab: "item", section: "< VEHICLES >", name: "Sleigh", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-toboggan", tab: "item", section: "< VEHICLES >", name: "Toboggan", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-pink-snowmobile", tab: "item", section: "< VEHICLES >", name: "Pink snowmobile", giftPrice: 500000, boxedPrice: 500000, loosePrice: 500000 },
-      { id: "i-pink-atv", tab: "item", section: "< VEHICLES >", name: "Pink ATV", giftPrice: 500000, boxedPrice: 500000, loosePrice: 500000 },
-      { id: "i-car-seat", tab: "item", section: "< VEHICLES >", name: "Car Seat", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-      { id: "i-pink-car", tab: "item", section: "< VEHICLES >", name: "Pink Car", giftPrice: null, boxedPrice: 75000, loosePrice: 75000 },
-      { id: "i-pink-trailer", tab: "item", section: "< VEHICLES >", name: "Pink Trailer", giftPrice: null, boxedPrice: 175000, loosePrice: 175000 },
-      { id: "i-pink-truck", tab: "item", section: "< VEHICLES >", name: "Pink Truck", giftPrice: null, boxedPrice: 375000, loosePrice: 375000 },
+      { id: "i-sleigh", tab: "item", section: "< VEHICLES >", name: "Sleigh", giftPrice: 450000, boxedPrice: 200000, loosePrice: 100000 },
+      { id: "i-toboggan", tab: "item", section: "< VEHICLES >", name: "Toboggan", giftPrice: 500000, boxedPrice: 250000, loosePrice: 100000 },
+      { id: "i-pink-snowmobile", tab: "item", section: "< VEHICLES >", name: "Pink snowmobile", giftPrice: 550000, boxedPrice: 250000, loosePrice: 150000 },
+      { id: "i-pink-atv", tab: "item", section: "< VEHICLES >", name: "Pink ATV", giftPrice: 600000, boxedPrice: 300000, loosePrice: 200000 },
+      { id: "i-car-seat", tab: "item", section: "< VEHICLES >", name: "Car Seat", giftPrice: 100000, boxedPrice: 50000, loosePrice: 25000 },
+      { id: "i-pink-car", tab: "item", section: "< VEHICLES >", name: "Pink Car", giftPrice: null, boxedPrice: null, loosePrice: 100000 },
+      { id: "i-pink-trailer", tab: "item", section: "< VEHICLES >", name: "Pink Trailer", giftPrice: null, boxedPrice: null, loosePrice: 100000 },
+      { id: "i-pink-truck", tab: "item", section: "< VEHICLES >", name: "Pink Truck", giftPrice: null, boxedPrice: null, loosePrice: 350000 },
 
       // ITEM - < MISCELLANEOUS >
       { id: "i-magenta-lights", tab: "item", section: "< MISCELLANEOUS >", name: "Magenta Lights", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
@@ -670,18 +698,14 @@
       { id: "s-clean-base", tab: "service", section: "< MISCELLANEOUS >", name: "Clean base", price: 100000 },
       { id: "s-fill-bp", tab: "service", section: "< MISCELLANEOUS >", name: "Fill blueprints", price: 150000 }
     ];
+    // =======================================================================
 
-    // Cart entries keyed by `${id}::${optionKey}` -> { id, name, tab, optionKey, optionLabel, tag, unitPrice, qty }
+    const ENTRY_BY_ID = Object.fromEntries(DEFAULT_ENTRIES.map(e => [e.id, e]));
     let added = {};
-    let pendingPick = null; // { id, qty }
-
-    // Per-section selected option for wood & item categories: { [`${tab}:${section}`]: "" | optionKey }
+    let pendingPick = null;
     let sectionForms = {};
-    // Bulk option across ALL entries in a tab ("wood" or "item"): { [tab]: "" | optionKey }
     let allTabForms = {};
-    // Per-item / per-wood selected option: { [entryId]: "" | optionKey }
     let entryForms = {};
-
     let tab = "welcome";
     let q = "";
     let secFilter = "ALL";
@@ -700,30 +724,19 @@
       renderMain();
     }
 
-    // Returns only obtainable options for an entry
     function getAvailableOptions(item) {
       if (!item) return [];
       if (item.tab === "wood") {
         const opts = [];
-        if (item.uncut !== null && item.uncut !== undefined) {
-          opts.push({ key: "uncut", label: "Uncut Truckload", tag: "__Uncut__", price: Number(item.uncut) || 0 });
-        }
-        if (item.cut1x1 !== null && item.cut1x1 !== undefined) {
-          opts.push({ key: "cut1x1", label: "1x1cut Truckload", tag: "__1x1cut__", price: Number(item.cut1x1) || 0 });
-        }
+        if (item.uncut != null) opts.push({ key: "uncut", label: "Uncut Truckload", tag: "__Uncut__", price: Number(item.uncut) || 0 });
+        if (item.cut1x1 != null) opts.push({ key: "cut1x1", label: "1x1cut Truckload", tag: "__1x1cut__", price: Number(item.cut1x1) || 0 });
         return opts;
       }
       if (item.tab === "item") {
         const opts = [];
-        if (item.giftPrice !== null && item.giftPrice !== undefined) {
-          opts.push({ key: "gift", label: "Gift", tag: "__Gift__", price: Number(item.giftPrice) || 0 });
-        }
-        if (item.boxedPrice !== null && item.boxedPrice !== undefined) {
-          opts.push({ key: "boxed", label: "Boxed", tag: "__Boxed__", price: Number(item.boxedPrice) || 0 });
-        }
-        if (item.loosePrice !== null && item.loosePrice !== undefined) {
-          opts.push({ key: "loose", label: "Loose", tag: "__Loose__", price: Number(item.loosePrice) || 0 });
-        }
+        if (item.giftPrice != null) opts.push({ key: "gift", label: "Gift", tag: "__Gift__", price: Number(item.giftPrice) || 0 });
+        if (item.boxedPrice != null) opts.push({ key: "boxed", label: "Boxed", tag: "__Boxed__", price: Number(item.boxedPrice) || 0 });
+        if (item.loosePrice != null) opts.push({ key: "loose", label: "Loose", tag: "__Loose__", price: Number(item.loosePrice) || 0 });
         return opts;
       }
       return [{ key: "service", label: "Service", tag: "", price: Number(item.price) || 0 }];
@@ -750,38 +763,38 @@
       return `${targetTab}:${sectionName}`;
     }
 
-    function applySectionForm(targetTab, sectionName, formKey, silent = false) {
+    function setSectionState(targetTab, sectionName, formKey) {
       const cleanForm = formKey || "";
       sectionForms[secKey(targetTab, sectionName)] = cleanForm;
-
-      const sectionItems = DEFAULT_ENTRIES.filter(e => e.tab === targetTab && e.section === sectionName);
       let appliedCount = 0;
 
-      for (const item of sectionItems) {
+      for (const item of DEFAULT_ENTRIES) {
+        if (item.tab !== targetTab || item.section !== sectionName) continue;
         if (!cleanForm) {
           entryForms[item.id] = "";
           continue;
         }
         const avail = getAvailableOptions(item);
-        const hasForm = avail.some(o => o.key === cleanForm);
-        if (hasForm) {
+        if (avail.some(o => o.key === cleanForm)) {
           entryForms[item.id] = cleanForm;
           appliedCount++;
         } else if (!avail.some(o => o.key === entryForms[item.id])) {
           entryForms[item.id] = "";
         }
       }
+      return appliedCount;
+    }
 
+    function applySectionForm(targetTab, sectionName, formKey) {
+      const cleanForm = formKey || "";
+      const appliedCount = setSectionState(targetTab, sectionName, cleanForm);
       renderMain();
 
-      if (!silent) {
-        if (!cleanForm) {
-          showToast(`${sectionName}: None`);
-        } else {
-          const optDef = getTabOptionChoices(targetTab).find(o => o.key === cleanForm);
-          const label = optDef ? optDef.label : cleanForm;
-          showToast(`${sectionName} set to ${label} (${appliedCount})`);
-        }
+      if (!cleanForm) {
+        showToast(`${sectionName}: None`);
+      } else {
+        const optDef = getTabOptionChoices(targetTab).find(o => o.key === cleanForm);
+        showToast(`${sectionName} set to ${optDef ? optDef.label : cleanForm} (${appliedCount})`);
       }
     }
 
@@ -789,23 +802,23 @@
       const cleanForm = formKey || "";
       allTabForms[targetTab] = cleanForm;
 
-      const tabSections = [...new Set(DEFAULT_ENTRIES.filter(e => e.tab === targetTab).map(e => e.section))];
+      const tabSections = new Set(DEFAULT_ENTRIES.filter(e => e.tab === targetTab).map(e => e.section));
       for (const sec of tabSections) {
-        applySectionForm(targetTab, sec, cleanForm, true);
+        setSectionState(targetTab, sec, cleanForm);
       }
+      renderMain();
 
       const noun = targetTab === "wood" ? "All wood" : "All items";
       if (!cleanForm) {
         showToast(`${noun}: None`);
       } else {
         const optDef = getTabOptionChoices(targetTab).find(o => o.key === cleanForm);
-        const label = optDef ? optDef.label : cleanForm;
-        showToast(`${noun}: ${label}`);
+        showToast(`${noun}: ${optDef ? optDef.label : cleanForm}`);
       }
     }
 
     function setSingleEntryForm(entryId, formKey, addIfPending = false) {
-      const item = DEFAULT_ENTRIES.find(e => e.id === entryId);
+      const item = ENTRY_BY_ID[entryId];
       if (!item || (item.tab !== "item" && item.tab !== "wood")) return;
 
       const cleanForm = formKey || "";
@@ -822,9 +835,7 @@
         const qty = pendingPick.qty;
         const opt = opts.find(o => o.key === cleanForm);
         closePickModal();
-        if (opt) {
-          setItemQuantity(item, qty, opt);
-        }
+        if (opt) setItemQuantity(item, qty, opt);
         return;
       }
 
@@ -868,17 +879,14 @@
           if (found) return found;
         }
       }
-
       return null;
     }
 
     function stepQty(id, delta) {
-      const item = DEFAULT_ENTRIES.find(e => e.id === id);
+      const item = ENTRY_BY_ID[id];
       if (!item) return;
 
-      const curQty = getTotalQtyForId(id);
-      const nextQty = Math.max(0, curQty + delta);
-
+      const nextQty = Math.max(0, getTotalQtyForId(id) + delta);
       if (nextQty === 0) {
         removeIdFromReceipt(id);
         return;
@@ -895,7 +903,6 @@
         setItemQuantity(item, nextQty, activeOpt);
         return;
       }
-
       openPickModal(item, nextQty, opts);
     }
 
@@ -904,23 +911,16 @@
     }
 
     function onCounterTyped(id, rawVal) {
-      const item = DEFAULT_ENTRIES.find(e => e.id === id);
+      const item = ENTRY_BY_ID[id];
       if (!item) return;
 
       const cleaned = String(rawVal ?? "").replace(/[^\d]/g, "");
       const el = document.getElementById("inp-" + id);
-      if (el && el.value !== cleaned) {
-        el.value = cleaned;
-      }
+      if (el && el.value !== cleaned) el.value = cleaned;
 
-      if (cleaned === "") {
-        removeIdFromReceipt(id, false);
-        return;
-      }
-
-      const num = parseInt(cleaned, 10);
+      const num = cleaned ? parseInt(cleaned, 10) : 0;
       if (!num || num <= 0) {
-        removeIdFromReceipt(id, false);
+        removeIdFromReceipt(id);
         return;
       }
 
@@ -935,21 +935,16 @@
         setItemQuantity(item, num, activeOpt, false);
         return;
       }
-
       openPickModal(item, num, opts);
     }
 
-    function removeIdFromReceipt(id, clearInput = true) {
+    function removeIdFromReceipt(id) {
       let removedAny = false;
       for (const k of Object.keys(added)) {
         if (added[k].id === id) {
           delete added[k];
           removedAny = true;
         }
-      }
-      if (clearInput) {
-        const el = document.getElementById("inp-" + id);
-        if (el) el.value = "";
       }
       updateHeaderBadge();
       renderPopup();
@@ -959,8 +954,7 @@
     function openPickModal(item, qty, opts) {
       pendingPick = { id: item.id, qty };
       document.getElementById("pickTitle").textContent = item.name;
-      document.getElementById("pickReason").textContent =
-        `Please pick an option to add ${qty}x ${item.name}.`;
+      document.getElementById("pickReason").textContent = `Please pick an option to add ${qty}x ${item.name}.`;
 
       const bulkArea = document.getElementById("pickBulkArea");
       const singleEditorArea = document.getElementById("pickSingleEditorArea");
@@ -974,7 +968,7 @@
         const categoryRowHtml = item.tab === "item" ? `
           <div class="popup-bulk-row">
             <span>All in ${esc(item.section)}:</span>
-            <select class="sec-bulk-select" onchange="onPopupCategorySelect('${item.tab}', '${esc(item.section)}', this.value)">
+            <select class="sec-bulk-select" onchange="onPopupSelect('${item.tab}', '${esc(item.section)}', this.value, false)">
               <option value="" ${curSecForm === "" ? "selected" : ""}>None</option>
               ${choices.map(c => `<option value="${c.key}" ${curSecForm === c.key ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
             </select>
@@ -986,7 +980,7 @@
             ${categoryRowHtml}
             <div class="popup-bulk-row">
               <span>${allLabel}</span>
-              <select class="sec-bulk-select" onchange="onPopupAllTabSelect('${item.tab}', this.value)">
+              <select class="sec-bulk-select" onchange="onPopupSelect('${item.tab}', '${esc(item.section)}', this.value, true)">
                 <option value="" ${curAllForm === "" ? "selected" : ""}>None</option>
                 ${choices.map(c => `<option value="${c.key}" ${curAllForm === c.key ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
               </select>
@@ -1015,39 +1009,22 @@
       document.getElementById("pickModal").classList.add("open");
     }
 
-    function onPopupCategorySelect(targetTab, sectionName, formKey) {
-      applySectionForm(targetTab, sectionName, formKey);
-      if (pendingPick && formKey) {
-        const item = DEFAULT_ENTRIES.find(e => e.id === pendingPick.id);
-        const qty = pendingPick.qty;
-        closePickModal();
-        if (item) {
-          const opt = getAvailableOptions(item).find(o => o.key === formKey);
-          if (opt) {
-            setItemQuantity(item, qty, opt);
-          } else {
-            showToast(`${item.name} cannot use that option`, true);
-            openPickModal(item, qty, getAvailableOptions(item));
-          }
-        }
-      }
-    }
+    function onPopupSelect(targetTab, sectionName, formKey, isAllTab) {
+      if (isAllTab) applyAllTabForm(targetTab, formKey);
+      else applySectionForm(targetTab, sectionName, formKey);
 
-    function onPopupAllTabSelect(targetTab, formKey) {
-      applyAllTabForm(targetTab, formKey);
-      if (pendingPick && formKey) {
-        const item = DEFAULT_ENTRIES.find(e => e.id === pendingPick.id);
-        const qty = pendingPick.qty;
-        closePickModal();
-        if (item) {
-          const opt = getAvailableOptions(item).find(o => o.key === formKey);
-          if (opt) {
-            setItemQuantity(item, qty, opt);
-          } else {
-            showToast(`${item.name} cannot use that option`, true);
-            openPickModal(item, qty, getAvailableOptions(item));
-          }
-        }
+      if (!pendingPick || !formKey) return;
+      const item = ENTRY_BY_ID[pendingPick.id];
+      const qty = pendingPick.qty;
+      closePickModal();
+      if (!item) return;
+
+      const opt = getAvailableOptions(item).find(o => o.key === formKey);
+      if (opt) {
+        setItemQuantity(item, qty, opt);
+      } else {
+        showToast(`${item.name} cannot use that option`, true);
+        openPickModal(item, qty, getAvailableOptions(item));
       }
     }
 
@@ -1061,8 +1038,7 @@
         if (added[k].id === item.id) delete added[k];
       }
 
-      const cartKey = `${item.id}::${opt.key}`;
-      added[cartKey] = {
+      added[`${item.id}::${opt.key}`] = {
         id: item.id,
         name: item.name,
         tab: item.tab,
@@ -1103,8 +1079,7 @@
     }
 
     function updateHeaderBadge() {
-      const count = Object.keys(added).length;
-      document.getElementById("headerAddBtn").textContent = `Add (${count})`;
+      document.getElementById("headerAddBtn").textContent = `Add (${Object.keys(added).length})`;
     }
 
     function openPopup() {
@@ -1114,6 +1089,19 @@
 
     function closePopup() {
       document.getElementById("calcModal").classList.remove("open");
+    }
+
+    function getRowMeta(item) {
+      if (item.tab === "wood" && WOOD_COLORS[item.id]) {
+        const color = WOOD_COLORS[item.id];
+        return {
+          rowCls: "row wood-row",
+          rowStyle: ` style="--wood-accent:${color};"`,
+          nameCls: "row-name wood-raw",
+          nameStyle: ` style="color:${color};"`
+        };
+      }
+      return { rowCls: "row", rowStyle: "", nameCls: "row-name", nameStyle: "" };
     }
 
     function renderMain() {
@@ -1179,10 +1167,10 @@
               </div>
               ${filtered.filter(e => e.section === s).map(item => {
                 const curQty = getTotalQtyForId(item.id);
-                const priceTxt = formatItemPriceLine(item);
                 const opts = getAvailableOptions(item);
                 const activeFormKey = entryForms[item.id] || "";
                 const activeOpt = opts.find(o => o.key === activeFormKey);
+                const rowMeta = getRowMeta(item);
 
                 const entryFormRow = (item.tab === "item" || item.tab === "wood") && opts.length ? `
                   <div class="row-form-editor">
@@ -1195,10 +1183,10 @@
                 ` : "";
 
                 return `
-                  <div class="row">
+                  <div class="${rowMeta.rowCls}"${rowMeta.rowStyle}>
                     <div class="row-info">
-                      <div class="row-name">${esc(item.name)}</div>
-                      <div class="row-prices">${priceTxt}</div>
+                      <div class="${rowMeta.nameCls}"${rowMeta.nameStyle}>${esc(item.name)}</div>
+                      <div class="row-prices">${formatItemPriceLine(item)}</div>
                       ${entryFormRow}
                     </div>
                     <div class="entry-box">
@@ -1226,8 +1214,8 @@
     function renderPopup() {
       const box = document.getElementById("addedList");
       const items = Object.entries(added);
-
       let total = 0;
+
       if (!items.length) {
         box.innerHTML = `<div style="font-size:1rem;color:var(--sub);">No items yet.</div>`;
       } else {
