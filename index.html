@@ -256,13 +256,37 @@
       background: rgba(59, 130, 246, 0.12);
     }
 
-    .tips-body {
-      padding: 14px;
-      margin: 0;
-      min-height: 84px;
-      color: var(--text);
+    .welcome-guide {
+      padding: 0 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .guide-card {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--blue);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .guide-title {
+      font-weight: 800;
       font-size: 0.98rem;
-      white-space: pre-line;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .guide-text {
+      margin: 0;
+      color: var(--sub);
+      font-size: 0.92rem;
+      line-height: 1.45;
+    }
+
+    .guide-text strong {
+      color: var(--text);
     }
 
     .row-info { min-width: 0; flex: 1; }
@@ -587,7 +611,17 @@
   <div class="toast" id="toast">Copied</div>
 
   <script>
-    // ==================== EDITABLE DATA (COLORS & PRICES) ====================
+    // ==================== EDITABLE DATA (COLORS, ALIASES & PRICES) ====================
+    const SEARCH_ALIASES = {
+      glorbitems: [
+        "i-glorb-axe",
+        "i-glorbbag",
+        "i-worms",
+        "i-sand",
+        "i-lightbulb"
+      ]
+    };
+
     const WOOD_COLORS = {
       // < GENERAL >
       "w-oak":         "rgb(214, 152, 114)",
@@ -881,6 +915,35 @@
       secFilter = "ALL";
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
       renderMain();
+    }
+
+    function normalizeSearchKey(str) {
+      return String(str ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function matchesSearchQuery(entry, rawQuery) {
+      const trimmed = String(rawQuery ?? "").trim();
+      if (!trimmed) return true;
+
+      const compactQuery = normalizeSearchKey(trimmed);
+      const matchedIds = new Set();
+
+      if (compactQuery) {
+        for (const [aliasKey, ids] of Object.entries(SEARCH_ALIASES)) {
+          const compactAlias = normalizeSearchKey(aliasKey);
+          if (compactAlias && (compactAlias.includes(compactQuery) || compactQuery.includes(compactAlias))) {
+            for (const id of ids) matchedIds.add(id);
+          }
+        }
+      }
+
+      if (matchedIds.has(entry.id)) return true;
+
+      const lowerQuery = trimmed.toLowerCase();
+      if (entry.name.toLowerCase().includes(lowerQuery)) return true;
+      if (compactQuery && normalizeSearchKey(entry.name).includes(compactQuery)) return true;
+
+      return false;
     }
 
     function getAvailableOptions(item) {
@@ -1274,7 +1337,93 @@
       return { rowCls: "row", rowStyle: "", nameCls: "row-name", nameStyle: "" };
     }
 
-    function renderMain() {
+    function renderSearchResults() {
+      const resultsEl = document.getElementById("searchResults");
+      if (!resultsEl) return;
+
+      const list = DEFAULT_ENTRIES.filter(e => e.tab === tab);
+      const filtered = list.filter(e =>
+        (secFilter === "ALL" || e.section === secFilter) &&
+        matchesSearchQuery(e, q)
+      );
+      const activeSecs = [...new Set(filtered.map(e => e.section))];
+      const hasOptionSelector = tab === "item" || tab === "wood";
+      const tabChoices = getTabOptionChoices(tab);
+
+      if (!activeSecs.length) {
+        resultsEl.innerHTML = `<div class="sec"><div class="row" style="color:var(--sub);">No matching entries found.</div></div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = activeSecs.map(s => {
+        const curSecForm = sectionForms[secKey(tab, s)] || "";
+        const bulkControl = hasOptionSelector ? `
+          <div class="sec-bulk-wrap">
+            <span>All in ${esc(s)}:</span>
+            <select class="sec-bulk-select" onchange="applySectionForm('${tab}', '${esc(s)}', this.value)">
+              <option value="" ${curSecForm === "" ? "selected" : ""}>None</option>
+              ${tabChoices.map(c => `<option value="${c.key}" ${curSecForm === c.key ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
+            </select>
+          </div>
+        ` : "";
+
+        return `
+          <div class="sec">
+            <div class="sec-head">
+              <span>${esc(s)}</span>
+              ${bulkControl}
+            </div>
+            ${filtered.filter(e => e.section === s).map(item => {
+              const curQty = getTotalQtyForId(item.id);
+              const opts = getAvailableOptions(item);
+              const activeFormKey = entryForms[item.id] || "";
+              const activeOpt = opts.find(o => o.key === activeFormKey);
+              const rowMeta = getRowMeta(item);
+
+              const entryFormRow = (item.tab === "item" || item.tab === "wood") && opts.length ? `
+                <div class="row-form-editor">
+                  ${activeOpt ? `<span class="row-selected-form">${formatSelectedOptionHtml(item, activeOpt)}</span>` : ""}
+                  <select class="single-form-select" onchange="setSingleEntryForm('${item.id}', this.value)">
+                    <option value="" ${activeFormKey === "" ? "selected" : ""}>None</option>
+                    ${opts.map(o => `<option value="${o.key}" ${activeFormKey === o.key ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
+                  </select>
+                </div>
+              ` : "";
+
+              return `
+                <div class="${rowMeta.rowCls}"${rowMeta.rowStyle}>
+                  <div class="row-info">
+                    <div class="${rowMeta.nameCls}"${rowMeta.nameStyle}>${esc(item.name)}</div>
+                    <div class="row-prices">${formatItemPriceLine(item)}</div>
+                    ${entryFormRow}
+                  </div>
+                  <div class="entry-box">
+                    <button type="button" class="step-btn plus-btn" onclick="stepQty('${item.id}', 1)">+</button>
+                    <input
+                      id="inp-${item.id}"
+                      class="count-input"
+                      type="text"
+                      inputmode="numeric"
+                      value="${curQty > 0 ? curQty : ""}"
+                      onfocus="onCounterFocus('${item.id}', this)"
+                      oninput="onCounterTyped('${item.id}', this.value)"
+                    />
+                    <button type="button" class="step-btn minus-btn" onclick="stepQty('${item.id}', -1)">−</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function onSearchInput(el) {
+      q = el.value;
+      renderSearchResults();
+    }
+
+    function renderMain(preserveSearchFocus = false) {
       const main = document.getElementById("main");
       if (tab === "welcome") {
         main.innerHTML = `
@@ -1303,17 +1452,20 @@
                 <span style="color:var(--blue);font-weight:800;">Go →</span>
               </button>
             </div>
-          </div>
-          <div class="sec">
-            <div class="sec-head">Tips</div>
-            <p class="tips-body" id="welcomeTipsBody">
-            <strong>WTS</strong>=want to sell.
-            <strong>WTB</strong>=want to buy.
-            <strong>WTH</strong>=want to hire.
-            <strong>WTW</strong>=want to work.
-            <strong>WTA</strong>=want to auction.
-            <strong>LFO</strong>=looking for offer.
-            </p>
+            <div class="welcome-guide">
+              <div class="guide-card" style="border-left-color:#34c77b;">
+                <div class="guide-title">What is "TL"?</div>
+                <p class="guide-text">In Lumber Tycoon 2 trading, <strong>TL</strong> stands for <strong>Truckload</strong>—a full truck/load batch of wood or items rather than a single loose piece. Picking a form like <strong>Gift</strong>, <strong>Box</strong>, or <strong>Loose</strong> lets you match how the item is delivered or traded.</p>
+              </div>
+              <div class="guide-card" style="border-left-color:#3b82f6;">
+                <div class="guide-title">Quick Item & Calculator Guide</div>
+                <p class="guide-text">Pick an option from the top bulk dropdown, a category dropdown, or an individual item/wood row, then tap <strong>+</strong> / <strong>−</strong> or type a quantity. Open <strong>Add (count)</strong> in the top-right anytime to review the receipt or tap <strong>Copy</strong>.</p>
+              </div>
+              <div class="guide-card" style="border-left-color:#f5b841;">
+                <div class="guide-title">Why Uncut Wood Can Cost More Than 1x1cut</div>
+                <p class="guide-text"><strong>Uncut</strong> wood keeps raw logs/chunks intact—which takes extra care to transport without breaking or losing pieces, appeals to collectors or custom cutters, and can carry higher trade value than pre-cut <strong>1x1cut</strong> loads (while some rare cut/1x1 loads can also command high prices depending on demand and supply).</p>
+              </div>
+            </div>
           </div>
         `;
         return;
@@ -1321,12 +1473,6 @@
 
       const list = DEFAULT_ENTRIES.filter(e => e.tab === tab);
       const secs = [...new Set(list.map(e => e.section))];
-      const filtered = list.filter(e =>
-        (secFilter === "ALL" || e.section === secFilter) &&
-        (!q || e.name.toLowerCase().includes(q.toLowerCase()))
-      );
-      const activeSecs = [...new Set(filtered.map(e => e.section))];
-
       const hasOptionSelector = tab === "item" || tab === "wood";
       const tabChoices = getTabOptionChoices(tab);
       const curAllForm = allTabForms[tab] || "";
@@ -1339,77 +1485,34 @@
         </select>
       ` : "";
 
+      const prevSearch = document.getElementById("searchInput");
+      const hadFocus = preserveSearchFocus && document.activeElement === prevSearch;
+      const selStart = hadFocus ? prevSearch.selectionStart : null;
+      const selEnd = hadFocus ? prevSearch.selectionEnd : null;
+
       main.innerHTML = `
         <div class="bar">
-          <input type="text" placeholder="Search..." value="${esc(q)}" oninput="q=this.value;renderMain()" />
+          <input id="searchInput" type="text" placeholder="Search..." value="${esc(q)}" oninput="onSearchInput(this)" />
           ${allTabControl}
-          <select onchange="secFilter=this.value;renderMain()">
+          <select onchange="secFilter=this.value;renderSearchResults()">
             <option value="ALL">All</option>
             ${secs.map(s => `<option value="${esc(s)}" ${secFilter === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
           </select>
         </div>
-        ${activeSecs.map(s => {
-          const curSecForm = sectionForms[secKey(tab, s)] || "";
-          const bulkControl = hasOptionSelector ? `
-            <div class="sec-bulk-wrap">
-              <span>All in ${esc(s)}:</span>
-              <select class="sec-bulk-select" onchange="applySectionForm('${tab}', '${esc(s)}', this.value)">
-                <option value="" ${curSecForm === "" ? "selected" : ""}>None</option>
-                ${tabChoices.map(c => `<option value="${c.key}" ${curSecForm === c.key ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
-              </select>
-            </div>
-          ` : "";
-
-          return `
-            <div class="sec">
-              <div class="sec-head">
-                <span>${esc(s)}</span>
-                ${bulkControl}
-              </div>
-              ${filtered.filter(e => e.section === s).map(item => {
-                const curQty = getTotalQtyForId(item.id);
-                const opts = getAvailableOptions(item);
-                const activeFormKey = entryForms[item.id] || "";
-                const activeOpt = opts.find(o => o.key === activeFormKey);
-                const rowMeta = getRowMeta(item);
-
-                const entryFormRow = (item.tab === "item" || item.tab === "wood") && opts.length ? `
-                  <div class="row-form-editor">
-                    ${activeOpt ? `<span class="row-selected-form">${formatSelectedOptionHtml(item, activeOpt)}</span>` : ""}
-                    <select class="single-form-select" onchange="setSingleEntryForm('${item.id}', this.value)">
-                      <option value="" ${activeFormKey === "" ? "selected" : ""}>None</option>
-                      ${opts.map(o => `<option value="${o.key}" ${activeFormKey === o.key ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
-                    </select>
-                  </div>
-                ` : "";
-
-                return `
-                  <div class="${rowMeta.rowCls}"${rowMeta.rowStyle}>
-                    <div class="row-info">
-                      <div class="${rowMeta.nameCls}"${rowMeta.nameStyle}>${esc(item.name)}</div>
-                      <div class="row-prices">${formatItemPriceLine(item)}</div>
-                      ${entryFormRow}
-                    </div>
-                    <div class="entry-box">
-                      <button type="button" class="step-btn plus-btn" onclick="stepQty('${item.id}', 1)">+</button>
-                      <input
-                        id="inp-${item.id}"
-                        class="count-input"
-                        type="text"
-                        inputmode="numeric"
-                        value="${curQty > 0 ? curQty : ""}"
-                        onfocus="onCounterFocus('${item.id}', this)"
-                        oninput="onCounterTyped('${item.id}', this.value)"
-                      />
-                      <button type="button" class="step-btn minus-btn" onclick="stepQty('${item.id}', -1)">−</button>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          `;
-        }).join("")}
+        <div id="searchResults"></div>
       `;
+
+      renderSearchResults();
+
+      if (hadFocus) {
+        const nextSearch = document.getElementById("searchInput");
+        if (nextSearch) {
+          nextSearch.focus({ preventScroll: true });
+          if (selStart != null && selEnd != null) {
+            nextSearch.setSelectionRange(selStart, selEnd);
+          }
+        }
+      }
     }
 
     function renderPopup() {
