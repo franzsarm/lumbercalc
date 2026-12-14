@@ -35,34 +35,48 @@
       z-index: 20;
       background: var(--card);
       border-bottom: 1px solid var(--line);
-      padding: 8px 14px;
+      padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      overflow-x: auto;
-      scrollbar-width: none;
+      gap: 8px;
     }
-    header::-webkit-scrollbar { display: none; }
 
     .header-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .header-left::-webkit-scrollbar { display: none; }
+
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      color: var(--text);
       flex-shrink: 0;
     }
 
-    .title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin: 0;
-      white-space: nowrap;
+    .brand-mark {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      display: block;
     }
 
     .tabs {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
@@ -71,10 +85,10 @@
       color: var(--sub);
       border: 1px solid var(--line);
       border-radius: 8px;
-      padding: 7px 12px;
-      min-height: 38px;
+      padding: 6px 10px;
+      min-height: 36px;
       font: inherit;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -90,14 +104,45 @@
       border: 1px solid var(--green);
       color: #06180e;
       border-radius: 8px;
-      padding: 7px 13px;
-      min-height: 38px;
+      padding: 6px 11px;
+      min-height: 36px;
       font: inherit;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
+    }
+
+    @media (max-width: 520px) {
+      header {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .header-left {
+        gap: 6px;
+      }
+      .brand-logo {
+        font-size: 0.84rem;
+        gap: 4px;
+      }
+      .brand-mark {
+        width: 16px;
+        height: 16px;
+      }
+      .tabs {
+        gap: 4px;
+      }
+      .tab {
+        padding: 5px 8px;
+        min-height: 34px;
+        font-size: 0.82rem;
+      }
+      .header-add-btn {
+        padding: 5px 9px;
+        min-height: 34px;
+        font-size: 0.84rem;
+      }
     }
 
     main {
@@ -186,6 +231,40 @@
       padding-left: 12px;
     }
 
+    .welcome-nav-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .welcome-go-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .welcome-go-btn:hover {
+      border-color: var(--blue);
+      background: rgba(59, 130, 246, 0.12);
+    }
+
+    .tips-body {
+      padding: 14px;
+      margin: 0;
+      min-height: 84px;
+      color: var(--text);
+      font-size: 0.98rem;
+      white-space: pre-line;
+    }
+
     .row-info { min-width: 0; flex: 1; }
     .row-name { font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
     .row-name.wood-raw {
@@ -194,7 +273,26 @@
       line-height: 1.18;
       letter-spacing: 0.01em;
     }
-    .row-prices { font-size: 0.95rem; color: var(--sub); margin-top: 5px; }
+    .row-prices {
+      display: flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      font-size: 0.92rem;
+      color: var(--sub);
+      margin-top: 5px;
+    }
+    .row-prices::-webkit-scrollbar { display: none; }
+    .price-val {
+      color: var(--green);
+      font-weight: 700;
+    }
+    .nowrap-opt {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
     .row-form-editor {
       display: flex;
@@ -207,7 +305,7 @@
 
     .row-selected-form {
       font-weight: 700;
-      color: var(--blue);
+      color: var(--sub);
       font-size: 0.9rem;
     }
 
@@ -258,6 +356,36 @@
       font-size: 1.05rem;
       background: var(--bg);
       padding: 4px;
+    }
+
+    @media (max-width: 520px) {
+      .row {
+        gap: 8px;
+        padding: 10px 12px;
+      }
+      .row.wood-row {
+        padding-left: 10px;
+      }
+      .row-name {
+        font-size: 1.02rem;
+      }
+      .row-name.wood-raw {
+        font-size: 1.25rem;
+      }
+      .row-prices {
+        font-size: 0.82rem;
+        gap: 4px;
+      }
+      .step-btn {
+        width: 34px;
+        height: 38px;
+        font-size: 1.05rem;
+      }
+      .count-input {
+        width: 46px;
+        height: 38px;
+        font-size: 0.95rem;
+      }
     }
 
     .modal-backdrop {
@@ -408,7 +536,15 @@
 <body>
   <header>
     <div class="header-left">
-      <h1 class="title">LT2 Prices</h1>
+      <div class="brand-logo" aria-label="LT2 Calculator">
+        <svg class="brand-mark" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="17" height="17" rx="4.5" fill="#0c1422" stroke="#3b82f6" stroke-width="1.5"/>
+          <path d="M5.5 14.5L13.5 6.5" stroke="#34c77b" stroke-width="2" stroke-linecap="round"/>
+          <path d="M9.5 6.5H13.5V10.5" stroke="#34c77b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="6" cy="6.5" r="1.5" fill="#3b82f6"/>
+        </svg>
+        <span>LT2 Calculator</span>
+      </div>
       <nav class="tabs">
         <button class="tab active" data-tab="welcome" onclick="setTab('welcome')">Welcome!</button>
         <button class="tab" data-tab="wood" onclick="setTab('wood')">Wood</button>
@@ -729,6 +865,17 @@
       return "$" + n.toLocaleString();
     }
 
+    function fmtShort(n) {
+      n = Number(n) || 0;
+      if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(2).replace(/\.00$/, "") + "m";
+      if (Math.abs(n) >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+      return n.toLocaleString();
+    }
+
+    function priceHtml(valText) {
+      return `<span class="price-val">${esc(valText)}</span>`;
+    }
+
     function setTab(t) {
       tab = t;
       secFilter = "ALL";
@@ -740,14 +887,14 @@
       if (!item) return [];
       if (item.tab === "wood") {
         const opts = [];
-        if (item.uncut != null) opts.push({ key: "uncut", label: "Uncut Truckload", tag: "__Uncut__", price: Number(item.uncut) || 0 });
-        if (item.cut1x1 != null) opts.push({ key: "cut1x1", label: "1x1cut Truckload", tag: "__1x1cut__", price: Number(item.cut1x1) || 0 });
+        if (item.cut1x1 != null) opts.push({ key: "cut1x1", label: "1x1cut TL", tag: "__1x1cut__", price: Number(item.cut1x1) || 0 });
+        if (item.uncut != null) opts.push({ key: "uncut", label: "Uncut TL", tag: "__Uncut__", price: Number(item.uncut) || 0 });
         return opts;
       }
       if (item.tab === "item") {
         const opts = [];
         if (item.giftPrice != null) opts.push({ key: "gift", label: "Gift", tag: "__Gift__", price: Number(item.giftPrice) || 0 });
-        if (item.boxedPrice != null) opts.push({ key: "boxed", label: "Boxed", tag: "__Boxed__", price: Number(item.boxedPrice) || 0 });
+        if (item.boxedPrice != null) opts.push({ key: "boxed", label: "Box", tag: "__Boxed__", price: Number(item.boxedPrice) || 0 });
         if (item.loosePrice != null) opts.push({ key: "loose", label: "Loose", tag: "__Loose__", price: Number(item.loosePrice) || 0 });
         return opts;
       }
@@ -757,14 +904,14 @@
     function getTabOptionChoices(targetTab) {
       if (targetTab === "wood") {
         return [
-          { key: "uncut", label: "Uncut Truckload" },
-          { key: "cut1x1", label: "1x1cut Truckload" }
+          { key: "cut1x1", label: "1x1cut TL" },
+          { key: "uncut", label: "Uncut TL" }
         ];
       }
       if (targetTab === "item") {
         return [
           { key: "gift", label: "Gift" },
-          { key: "boxed", label: "Boxed" },
+          { key: "boxed", label: "Box" },
           { key: "loose", label: "Loose" }
         ];
       }
@@ -860,10 +1007,21 @@
     }
 
     function formatItemPriceLine(item) {
-      if (item.tab === "service") return fmt(item.price);
+      if (item.tab === "service") return `<span class="nowrap-opt">Price : ${priceHtml(fmt(item.price))}</span>`;
       const opts = getAvailableOptions(item);
-      if (!opts.length) return "Unavailable";
-      return opts.map(o => `${o.label}: ${fmt(o.price)}`).join(" • ");
+      if (!opts.length) return `<span class="nowrap-opt">Unavailable</span>`;
+      if (item.tab === "wood") {
+        return opts.map(o => `<span class="nowrap-opt">${esc(o.label)} : ${priceHtml(fmt(o.price))}</span>`).join(`<span class="nowrap-opt">•</span>`);
+      }
+      return opts.map(o => `<span class="nowrap-opt">${esc(o.label)} : ${priceHtml(fmtShort(o.price))}</span>`).join(`<span class="nowrap-opt">|</span>`);
+    }
+
+    function formatSelectedOptionHtml(item, opt) {
+      if (!opt) return "";
+      if (item.tab === "item") {
+        return `${esc(opt.label)} : ${priceHtml(fmtShort(opt.price))}`;
+      }
+      return `${esc(opt.label)} : ${priceHtml(fmt(opt.price))}`;
     }
 
     function getTotalQtyForId(id) {
@@ -1007,7 +1165,7 @@
               <span>${esc(item.name)}:</span>
               <select class="single-form-select" onchange="setSingleEntryForm('${item.id}', this.value, true)">
                 <option value="" ${curEntryForm === "" ? "selected" : ""}>None</option>
-                ${opts.map(o => `<option value="${o.key}" ${curEntryForm === o.key ? "selected" : ""}>${esc(o.label)} (${fmt(o.price)})</option>`).join("")}
+                ${opts.map(o => `<option value="${o.key}" ${curEntryForm === o.key ? "selected" : ""}>${esc(o.label)} : ${fmt(o.price)}</option>`).join("")}
               </select>
             </div>
             <div style="font-size:0.84rem;color:var(--sub);">Changes only ${esc(item.name)}.</div>
@@ -1122,9 +1280,40 @@
         main.innerHTML = `
           <div class="sec">
             <div class="sec-head">Welcome</div>
-            <div class="row"><div class="row-info"><div class="row-name">Wood</div><div class="row-prices">Uncut Truckload • 1x1cut Truckload</div></div></div>
-            <div class="row"><div class="row-info"><div class="row-name">Item</div><div class="row-prices">Gift • Boxed • Loose</div></div></div>
-            <div class="row"><div class="row-info"><div class="row-name">Service</div><div class="row-prices">Fixed price each</div></div></div>
+            <div class="welcome-nav-row">
+              <button type="button" class="welcome-go-btn" onclick="setTab('wood')">
+                <div class="row-info">
+                  <div class="row-name">Wood</div>
+                  <div class="row-prices"><span class="nowrap-opt">1x1cut TL</span><span class="nowrap-opt">•</span><span class="nowrap-opt">Uncut TL</span></div>
+                </div>
+                <span style="color:var(--blue);font-weight:800;">Go →</span>
+              </button>
+              <button type="button" class="welcome-go-btn" onclick="setTab('item')">
+                <div class="row-info">
+                  <div class="row-name">Item</div>
+                  <div class="row-prices"><span class="nowrap-opt">Gift</span><span class="nowrap-opt">|</span><span class="nowrap-opt">Box</span><span class="nowrap-opt">|</span><span class="nowrap-opt">Loose</span></div>
+                </div>
+                <span style="color:var(--blue);font-weight:800;">Go →</span>
+              </button>
+              <button type="button" class="welcome-go-btn" onclick="setTab('service')">
+                <div class="row-info">
+                  <div class="row-name">Service</div>
+                  <div class="row-prices"><span class="nowrap-opt">Price : <span class="price-val">Fixed</span></span></div>
+                </div>
+                <span style="color:var(--blue);font-weight:800;">Go →</span>
+              </button>
+            </div>
+          </div>
+          <div class="sec">
+            <div class="sec-head">Tips</div>
+            <p class="tips-body" id="welcomeTipsBody">
+            <strong>WTS</strong>=want to sell.
+            <strong>WTB</strong>=want to buy.
+            <strong>WTH</strong>=want to hire.
+            <strong>WTW</strong>=want to work.
+            <strong>WTA</strong>=want to auction.
+            <strong>LFO</strong>=looking for offer.
+            </p>
           </div>
         `;
         return;
@@ -1186,7 +1375,7 @@
 
                 const entryFormRow = (item.tab === "item" || item.tab === "wood") && opts.length ? `
                   <div class="row-form-editor">
-                    ${activeOpt ? `<span class="row-selected-form">${esc(activeOpt.label)} (${fmt(activeOpt.price)})</span>` : ""}
+                    ${activeOpt ? `<span class="row-selected-form">${formatSelectedOptionHtml(item, activeOpt)}</span>` : ""}
                     <select class="single-form-select" onchange="setSingleEntryForm('${item.id}', this.value)">
                       <option value="" ${activeFormKey === "" ? "selected" : ""}>None</option>
                       ${opts.map(o => `<option value="${o.key}" ${activeFormKey === o.key ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
