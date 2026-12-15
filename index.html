@@ -153,9 +153,10 @@
 
     .bar {
       display: flex;
-      gap: 10px;
+      align-items: center;
+      gap: 6px;
       margin-bottom: 14px;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     input, select, button {
@@ -167,16 +168,52 @@
     }
 
     .bar input {
-      flex: 1 1 180px;
-      min-height: 44px;
-      padding: 8px 12px;
-      font-size: 1rem;
+      flex: 1 1 90px;
+      min-width: 0;
+      min-height: 40px;
+      padding: 6px 10px;
+      font-size: 0.92rem;
     }
 
     .bar select {
-      min-height: 44px;
-      padding: 8px 12px;
-      font-size: 0.95rem;
+      min-height: 40px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      max-width: 100%;
+    }
+
+    .bar .form-select {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .bar .cat-select {
+      flex: 0 0 auto;
+      max-width: 102px;
+    }
+
+    @media (max-width: 520px) {
+      main {
+        padding: 0 10px;
+      }
+      .bar {
+        gap: 4px;
+      }
+      .bar input {
+        flex: 1 1 64px;
+        min-height: 36px;
+        padding: 5px 8px;
+        font-size: 0.82rem;
+      }
+      .bar select {
+        min-height: 36px;
+        padding: 5px 5px;
+        font-size: 0.72rem;
+      }
+      .bar .cat-select {
+        max-width: 78px;
+      }
     }
 
     .sec {
@@ -1319,7 +1356,7 @@
         const choices = getTabOptionChoices(item.tab);
         const curSecForm = sectionForms[secKey(item.tab, item.section)] || "";
         const curAllForm = allTabForms[item.tab] || "";
-        const allLabel = item.tab === "wood" ? "All wood:" : "All items:";
+        const allLabel = item.tab === "wood" ? "All wood:" : "All Item:";
 
         const categoryRowHtml = item.tab === "item" ? `
           <div class="popup-bulk-row">
@@ -1515,7 +1552,7 @@
         matchesSearchQuery(e, q)
       );
       const activeSecs = [...new Set(filtered.map(e => e.section))];
-      const hasOptionSelector = tab === "item" || tab === "wood";
+      const hasOptionSelector = tab === "item";
       const tabChoices = getTabOptionChoices(tab);
 
       if (!activeSecs.length) {
@@ -1653,14 +1690,22 @@
       const hasOptionSelector = tab === "item" || tab === "wood";
       const tabChoices = getTabOptionChoices(tab);
       const curAllForm = allTabForms[tab] || "";
-      const allPrefix = tab === "wood" ? "All Wood" : "All Items";
+      const isItemTab = tab === "item";
+      const allPrefix = tab === "wood" ? "All Wood" : "All Item";
 
       const allTabControl = hasOptionSelector ? `
-        <select title="${allPrefix}" onchange="applyAllTabForm('${tab}', this.value)">
-          <option value="" ${curAllForm === "" ? "selected" : ""}>${allPrefix}: None</option>
-          ${tabChoices.map(c => `<option value="${c.key}" ${curAllForm === c.key ? "selected" : ""}>${allPrefix}: ${esc(c.label)}</option>`).join("")}
+        <select class="form-select" title="${allPrefix}" onchange="applyAllTabForm('${tab}', this.value)">
+          <option value="" ${curAllForm === "" ? "selected" : ""}>${allPrefix}:${isItemTab ? "NONE" : " None"}</option>
+          ${tabChoices.map(c => `<option value="${c.key}" ${curAllForm === c.key ? "selected" : ""}>${allPrefix}:${isItemTab ? "" : " "}${esc(c.label)}</option>`).join("")}
         </select>
       ` : "";
+
+      const categoryControl = tab === "wood" ? "" : `
+        <select class="cat-select" onchange="secFilter=this.value;renderSearchResults()">
+          <option value="ALL">Categories</option>
+          ${secs.map(s => `<option value="${esc(s)}" ${secFilter === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
+        </select>
+      `;
 
       const prevSearch = document.getElementById("searchInput");
       const hadFocus = preserveSearchFocus && document.activeElement === prevSearch;
@@ -1671,10 +1716,7 @@
         <div class="bar">
           <input id="searchInput" type="text" placeholder="Search..." value="${esc(q)}" oninput="onSearchInput(this)" />
           ${allTabControl}
-          <select onchange="secFilter=this.value;renderSearchResults()">
-            <option value="ALL">All</option>
-            ${secs.map(s => `<option value="${esc(s)}" ${secFilter === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
-          </select>
+          ${categoryControl}
         </div>
         <div id="searchResults"></div>
       `;
