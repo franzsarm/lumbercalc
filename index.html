@@ -33,7 +33,8 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: var(--card);
+      background: rgba(6, 9, 15, 0.94);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       padding: 8px 12px;
       display: flex;
@@ -115,48 +116,31 @@
     }
 
     @media (max-width: 520px) {
-      header {
-        padding: 8px 10px;
-        gap: 6px;
-      }
-      .header-left {
-        gap: 6px;
-      }
-      .brand-logo {
-        font-size: 0.84rem;
-        gap: 4px;
-      }
-      .brand-mark {
-        width: 16px;
-        height: 16px;
-      }
-      .tabs {
-        gap: 4px;
-      }
-      .tab {
-        padding: 5px 8px;
-        min-height: 34px;
-        font-size: 0.82rem;
-      }
-      .header-add-btn {
-        padding: 5px 9px;
-        min-height: 34px;
-        font-size: 0.84rem;
-      }
+      header { padding: 8px 10px; gap: 6px; }
+      .header-left { gap: 6px; }
+      .brand-logo { font-size: 0.84rem; gap: 4px; }
+      .brand-mark { width: 16px; height: 16px; }
+      .tabs { gap: 4px; }
+      .tab { padding: 5px 8px; min-height: 34px; font-size: 0.82rem; }
+      .header-add-btn { padding: 5px 9px; min-height: 34px; font-size: 0.84rem; }
     }
 
     main {
-      max-width: 800px;
-      margin: 14px auto 32px;
+      max-width: 980px;
+      margin: 14px auto 36px;
       padding: 0 14px;
     }
 
     .bar {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 14px;
-      flex-wrap: nowrap;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 10px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      flex-wrap: wrap;
     }
 
     input, select, button {
@@ -168,64 +152,38 @@
     }
 
     .bar input {
-      flex: 1 1 90px;
-      min-width: 0;
+      flex: 1 1 180px;
+      min-width: 120px;
       min-height: 40px;
-      padding: 6px 10px;
-      font-size: 0.92rem;
+      padding: 6px 12px;
+      font-size: 0.95rem;
+      background: var(--bg);
     }
 
     .bar select {
       min-height: 40px;
-      padding: 6px 8px;
-      font-size: 0.82rem;
+      padding: 6px 10px;
+      font-size: 0.86rem;
       font-weight: 700;
-      max-width: 100%;
-    }
-
-    .bar .form-select {
-      flex: 0 1 auto;
-      min-width: 0;
-    }
-
-    .bar .cat-select {
-      flex: 0 0 auto;
-      max-width: 102px;
     }
 
     @media (max-width: 520px) {
-      main {
-        padding: 0 10px;
-      }
-      .bar {
-        gap: 4px;
-      }
-      .bar input {
-        flex: 1 1 64px;
-        min-height: 36px;
-        padding: 5px 8px;
-        font-size: 0.82rem;
-      }
-      .bar select {
-        min-height: 36px;
-        padding: 5px 5px;
-        font-size: 0.72rem;
-      }
-      .bar .cat-select {
-        max-width: 78px;
-      }
+      main { padding: 0 10px; }
+      .bar { gap: 6px; padding: 8px; }
+      .bar input { flex: 1 1 100%; min-height: 38px; font-size: 0.9rem; }
+      .bar select { flex: 1 1 auto; min-height: 38px; font-size: 0.8rem; }
     }
 
     .sec {
       background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 10px;
-      margin-bottom: 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
       overflow: hidden;
     }
 
     .sec-head {
-      padding: 10px 14px;
+      padding: 11px 14px;
       font-weight: 800;
       font-size: 1rem;
       background: var(--card-2);
@@ -241,38 +199,73 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 700;
       color: var(--sub);
     }
 
     .sec-bulk-select {
-      min-height: 36px;
-      padding: 4px 10px;
-      font-size: 0.92rem;
+      min-height: 34px;
+      padding: 4px 9px;
+      font-size: 0.88rem;
       font-weight: 700;
       background: var(--bg);
     }
 
-    .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    /* Storefront Catalog Grid */
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
       gap: 12px;
-      padding: 12px 14px;
-      border-bottom: 1px solid rgba(59, 130, 246, 0.14);
-    }
-    .row:last-child { border-bottom: none; }
-    .row.wood-row {
-      border-left: 3px solid var(--wood-accent, var(--blue));
-      padding-left: 12px;
+      padding: 14px;
     }
 
-    .wood-title-wrap {
+    @media (max-width: 600px) {
+      .store-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 10px;
+      }
+    }
+
+    .store-card {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .store-card:hover {
+      border-color: rgba(59, 130, 246, 0.55);
+    }
+
+    .store-card.wood-card {
+      border-top: 3px solid var(--wood-accent, var(--blue));
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
       gap: 8px;
-      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      line-height: 1.22;
+      word-break: break-word;
+    }
+
+    .card-title.wood-raw {
+      font-size: 1.25rem;
+      letter-spacing: 0.01em;
     }
 
     .rarity-tag {
@@ -280,7 +273,7 @@
       align-items: center;
       padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.02em;
       line-height: 1.25;
@@ -294,39 +287,176 @@
       background: rgba(52, 199, 123, 0.14);
       border-color: rgba(52, 199, 123, 0.35);
     }
-
     .rarity-rare {
       color: #93c5fd;
       background: rgba(59, 130, 246, 0.16);
       border-color: rgba(59, 130, 246, 0.38);
     }
-
     .rarity-seasonal {
       color: #fcd34d;
       background: rgba(245, 184, 65, 0.16);
       border-color: rgba(245, 184, 65, 0.38);
     }
-
     .rarity-unique {
       color: #f0abfc;
       background: rgba(217, 70, 239, 0.16);
       border-color: rgba(217, 70, 239, 0.38);
     }
 
-    .welcome-nav-row {
+    /* Selected Price (top, centered, much bigger) & Pricelist (bottom, centered, smaller, single row) */
+    .price-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1px solid rgba(23, 39, 66, 0.9);
+      border-radius: 8px;
+      padding: 8px 6px;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .selected-price-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+    }
+
+    .selected-price-val {
+      color: var(--green);
+      font-weight: 900;
+      font-size: 1.48rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .selected-price-val.unselected {
+      color: var(--sub);
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .selected-price-sub {
+      color: var(--sub);
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .card-prices {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: nowrap;
+      gap: 4px;
+      font-size: 0.7rem;
+      color: var(--sub);
+      border-top: 1px solid rgba(23, 39, 66, 0.75);
+      padding-top: 5px;
+      white-space: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .card-prices::-webkit-scrollbar { display: none; }
+
+    @media (max-width: 600px) {
+      .selected-price-val { font-size: 1.26rem; }
+      .card-prices { font-size: 0.64rem; gap: 3px; }
+    }
+
+    .price-val {
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .nowrap-opt {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .card-opt-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .single-form-select {
+      min-height: 34px;
+      padding: 3px 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      background: var(--bg);
+      flex: 1 1 auto;
+      min-width: 90px;
+      width: 100%;
+    }
+
+    .entry-box {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .step-btn {
+      flex: 0 0 38px;
+      height: 38px;
+      padding: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .plus-btn {
+      background: var(--green);
+      border-color: var(--green);
+      color: #06180e;
+    }
+
+    .minus-btn {
+      background: var(--bg);
+      border-color: var(--line);
+      color: var(--red);
+    }
+
+    .count-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 38px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1rem;
+      background: var(--bg);
+      padding: 4px;
+    }
+
+    /* Welcome Storefront Hub */
+    .welcome-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
       padding: 14px;
     }
 
     .welcome-go-btn {
       width: 100%;
       text-align: left;
-      padding: 12px 14px;
+      padding: 14px;
       background: var(--card-2);
       border: 1px solid var(--line);
-      border-radius: 10px;
+      border-radius: 12px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -367,11 +497,9 @@
       line-height: 1.45;
     }
 
-    .guide-text + .guide-text {
-      margin-top: 8px;
-    }
+    .guide-text + .guide-text { margin-top: 8px; }
 
-    .guide-list {
+    .guide-list, .guide-examples {
       margin: 6px 0 0;
       padding-left: 20px;
       color: var(--sub);
@@ -379,155 +507,13 @@
       line-height: 1.45;
     }
 
-    .guide-list li + li {
-      margin-top: 6px;
-    }
+    .guide-list li + li, .guide-examples li + li { margin-top: 6px; }
 
-    .guide-examples {
-      margin: 6px 0 0;
-      padding-left: 18px;
-      color: var(--sub);
-      font-size: 0.9rem;
-      line-height: 1.45;
-    }
-
-    .guide-examples li + li {
-      margin-top: 4px;
-    }
-
-    .guide-text strong,
-    .guide-list strong,
-    .guide-examples strong {
+    .guide-text strong, .guide-list strong, .guide-examples strong {
       color: var(--text);
     }
 
-    .row-info { min-width: 0; flex: 1; }
-    .row-name { font-weight: 700; font-size: 1.15rem; line-height: 1.2; }
-    .row-name.wood-raw {
-      font-size: 1.5rem;
-      font-weight: 800;
-      line-height: 1.18;
-      letter-spacing: 0.01em;
-    }
-    .row-prices {
-      display: flex;
-      align-items: center;
-      flex-wrap: nowrap;
-      gap: 6px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      font-size: 0.92rem;
-      color: var(--sub);
-      margin-top: 5px;
-    }
-    .row-prices::-webkit-scrollbar { display: none; }
-    .price-val {
-      color: var(--green);
-      font-weight: 700;
-    }
-    .nowrap-opt {
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .row-form-editor {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-      font-size: 0.9rem;
-    }
-
-    .row-selected-form {
-      font-weight: 700;
-      color: var(--sub);
-      font-size: 0.9rem;
-    }
-
-    .single-form-select {
-      min-height: 34px;
-      padding: 3px 8px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      background: var(--bg);
-    }
-
-    .entry-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .step-btn {
-      width: 40px;
-      height: 44px;
-      padding: 0;
-      font-size: 1.2rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .plus-btn {
-      background: var(--green);
-      border-color: var(--green);
-      color: #06180e;
-    }
-
-    .minus-btn {
-      background: var(--card-2);
-      border-color: var(--line);
-      color: var(--red);
-    }
-
-    .count-input {
-      width: 58px;
-      height: 44px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 1.05rem;
-      background: var(--bg);
-      padding: 4px;
-    }
-
-    @media (max-width: 520px) {
-      .row {
-        gap: 8px;
-        padding: 10px 12px;
-      }
-      .row.wood-row {
-        padding-left: 10px;
-      }
-      .row-name {
-        font-size: 1.02rem;
-      }
-      .row-name.wood-raw {
-        font-size: 1.25rem;
-      }
-      .rarity-tag {
-        font-size: 0.7rem;
-        padding: 2px 7px;
-      }
-      .row-prices {
-        font-size: 0.82rem;
-        gap: 4px;
-      }
-      .step-btn {
-        width: 34px;
-        height: 38px;
-        font-size: 1.05rem;
-      }
-      .count-input {
-        width: 46px;
-        height: 38px;
-        font-size: 0.95rem;
-      }
-    }
-
+    /* Modals */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -562,10 +548,7 @@
       gap: 8px;
     }
 
-    .modal-top h2 {
-      margin: 0;
-      font-size: 1.2rem;
-    }
+    .modal-top h2 { margin: 0; font-size: 1.2rem; }
 
     .pick-msg {
       background: rgba(59, 130, 246, 0.14);
@@ -577,8 +560,7 @@
       font-weight: 600;
     }
 
-    .popup-bulk-box,
-    .popup-single-editor {
+    .popup-bulk-box, .popup-single-editor {
       background: var(--card-2);
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -761,7 +743,6 @@
       "w-oak":         "rgb(214, 152, 114)"
     };
 
-    // Wood order: 1 (hardest) to 20 (easiest); tags: "Common", "Rare", "Seasonal", or "Unique"
     const DEFAULT_ENTRIES = [
       // WOOD (1 -> 20)
       { id: "w-phantom", tab: "wood", section: "< WOODS >", tag: "Unique", name: "Phantom", uncut: 3500000, cut1x1: 1500000 },
@@ -996,6 +977,7 @@
 
     const ENTRY_BY_ID = Object.fromEntries(DEFAULT_ENTRIES.map(e => [e.id, e]));
     let added = {};
+    let draftQty = {};
     let pendingPick = null;
     let sectionForms = {};
     let allTabForms = {};
@@ -1004,17 +986,29 @@
     let q = "";
     let secFilter = "ALL";
 
+    function trimTrailingZeros(str) {
+      return str.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+    }
+
+    function formatMillions(n) {
+      return trimTrailingZeros((n / 1000000).toFixed(6));
+    }
+
+    function formatThousands(n) {
+      return trimTrailingZeros((n / 1000).toFixed(3));
+    }
+
     function fmt(n) {
       n = Number(n) || 0;
-      if (Math.abs(n) >= 1000000) return "$" + (n / 1000000).toFixed(2).replace(/\.00$/, "") + "m";
-      if (Math.abs(n) >= 1000) return "$" + (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+      if (Math.abs(n) >= 1000000) return "$" + formatMillions(n) + "m";
+      if (Math.abs(n) >= 1000) return "$" + formatThousands(n) + "k";
       return "$" + n.toLocaleString();
     }
 
     function fmtShort(n) {
       n = Number(n) || 0;
-      if (Math.abs(n) >= 1000000) return (n / 1000000).toFixed(2).replace(/\.00$/, "") + "m";
-      if (Math.abs(n) >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, "") + "k";
+      if (Math.abs(n) >= 1000000) return formatMillions(n) + "m";
+      if (Math.abs(n) >= 1000) return formatThousands(n) + "k";
       return n.toLocaleString();
     }
 
@@ -1115,6 +1109,38 @@
       return `${targetTab}:${sectionName}`;
     }
 
+    function syncExistingAddedOptionForId(item, newFormKey) {
+      const existingEntries = Object.entries(added).filter(([, v]) => v.id === item.id);
+      if (!existingEntries.length) return;
+
+      const totalQty = existingEntries.reduce((sum, [, v]) => sum + v.qty, 0);
+      for (const [k] of existingEntries) delete added[k];
+
+      if (!newFormKey) {
+        delete draftQty[item.id];
+        syncCounterInput(item.id);
+        updateHeaderBadge();
+        renderPopup();
+        return;
+      }
+
+      const opt = getAvailableOptions(item).find(o => o.key === newFormKey);
+      if (opt && totalQty > 0) {
+        added[`${item.id}::${opt.key}`] = {
+          id: item.id,
+          name: item.name,
+          tab: item.tab,
+          optionKey: opt.key,
+          optionLabel: opt.label,
+          tag: opt.tag,
+          unitPrice: opt.price,
+          qty: totalQty
+        };
+        updateHeaderBadge();
+        renderPopup();
+      }
+    }
+
     function setSectionState(targetTab, sectionName, formKey) {
       const cleanForm = formKey || "";
       sectionForms[secKey(targetTab, sectionName)] = cleanForm;
@@ -1130,11 +1156,13 @@
         }
         if (!cleanForm) {
           entryForms[item.id] = "";
+          syncExistingAddedOptionForId(item, "");
           continue;
         }
         const avail = getAvailableOptions(item);
         if (avail.some(o => o.key === cleanForm)) {
           entryForms[item.id] = cleanForm;
+          syncExistingAddedOptionForId(item, cleanForm);
           appliedCount++;
         } else if (!avail.some(o => o.key === entryForms[item.id])) {
           entryForms[item.id] = "";
@@ -1152,7 +1180,7 @@
         showToast(`${sectionName}: None`);
       } else {
         const optDef = getTabOptionChoices(targetTab).find(o => o.key === cleanForm);
-        showToast(`${sectionName} set to ${optDef ? optDef.label : cleanForm} (${appliedCount})`);
+        showToast(`${sectionName}: ${optDef ? optDef.label : cleanForm} (${appliedCount})`);
       }
     }
 
@@ -1187,21 +1215,24 @@
       }
 
       entryForms[item.id] = cleanForm;
-      renderMain();
+      syncExistingAddedOptionForId(item, cleanForm);
 
       if (addIfPending && pendingPick && pendingPick.id === item.id && cleanForm) {
         const qty = pendingPick.qty;
         const opt = opts.find(o => o.key === cleanForm);
         closePickModal();
+        renderMain();
         if (opt) setItemQuantity(item, qty, opt);
         return;
       }
+
+      renderMain();
 
       if (cleanForm) {
         const opt = opts.find(o => o.key === cleanForm);
         showToast(`${item.name}: ${opt ? opt.label : cleanForm}`);
       } else {
-        showToast(`${item.name} cleared`);
+        showToast(`${item.name}: None`);
       }
     }
 
@@ -1215,12 +1246,29 @@
       return opts.map(o => `<span class="nowrap-opt">${esc(o.label)} : ${priceHtml(fmtShort(o.price))}</span>`).join(`<span class="nowrap-opt">|</span>`);
     }
 
-    function formatSelectedOptionHtml(item, opt) {
-      if (!opt) return "";
-      if (item.tab === "item") {
-        return `${esc(opt.label)} : ${priceHtml(fmtShort(opt.price))}`;
+    function renderSelectedPriceBox(item, activeOpt) {
+      if (item.tab === "service") {
+        return `
+          <div class="selected-price-box">
+            <span class="selected-price-val">${esc(fmt(item.price))}</span>
+            <span class="selected-price-sub">Service Price</span>
+          </div>
+        `;
       }
-      return `${esc(opt.label)} : ${priceHtml(fmt(opt.price))}`;
+      if (!activeOpt) {
+        return `
+          <div class="selected-price-box">
+            <span class="selected-price-val unselected">?</span>
+            <span class="selected-price-sub">?</span>
+          </div>
+        `;
+      }
+      return `
+        <div class="selected-price-box">
+          <span class="selected-price-val">${esc(fmt(activeOpt.price))}</span>
+          <span class="selected-price-sub">${esc(activeOpt.label)}</span>
+        </div>
+      `;
     }
 
     function getTotalQtyForId(id) {
@@ -1231,15 +1279,20 @@
       return sum;
     }
 
+    function getDisplayQtyForId(id) {
+      if (draftQty[id] !== undefined && draftQty[id] !== "") {
+        const n = parseInt(String(draftQty[id]).replace(/[^\d]/g, ""), 10);
+        if (!Number.isNaN(n) && n > 0) return String(n);
+      }
+      const cartQty = getTotalQtyForId(id);
+      return cartQty > 0 ? String(cartQty) : "";
+    }
+
     function syncCounterInput(id) {
       const el = document.getElementById("inp-" + id);
       if (!el) return;
-      const qty = getTotalQtyForId(id);
-      const nextVal = qty > 0 ? String(qty) : "";
+      const nextVal = getDisplayQtyForId(id);
       if (el.value !== nextVal) el.value = nextVal;
-      if (qty === 0 && document.activeElement === el) {
-        el.blur();
-      }
     }
 
     function syncAllVisibleCounters() {
@@ -1254,65 +1307,93 @@
       if (item.tab === "service" || opts.length === 1) return opts[0];
 
       const chosenKey = entryForms[item.id] || sectionForms[secKey(item.tab, item.section)] || "";
-      if (chosenKey) {
-        const found = opts.find(o => o.key === chosenKey);
-        if (found) return found;
-      }
-
-      for (const entry of Object.values(added)) {
-        if (entry.id === item.id) {
-          const found = opts.find(o => o.key === entry.optionKey);
-          if (found) return found;
-        }
-      }
-      return null;
+      if (!chosenKey) return null;
+      return opts.find(o => o.key === chosenKey) || null;
     }
 
-    function stepQty(id, delta) {
+    function addEntryQty(id) {
+      const item = ENTRY_BY_ID[id];
+      if (!item) return;
+
+      const opts = getAvailableOptions(item);
+      if (!opts.length) {
+        showToast("Unavailable", true);
+        return;
+      }
+
+      const activeOpt = resolveActiveOption(item);
+      const el = document.getElementById("inp-" + id);
+      const raw = el ? el.value : (draftQty[id] ?? "");
+      const cleaned = String(raw).replace(/[^\d]/g, "");
+      const typedQty = cleaned === "" ? 0 : parseInt(cleaned, 10);
+      const currentQty = getTotalQtyForId(id);
+
+      let targetQty = typedQty;
+      if (typedQty === currentQty || (cleaned === "" && currentQty > 0)) {
+        targetQty = currentQty + 1;
+      } else if (typedQty <= 0 && currentQty === 0) {
+        targetQty = 1;
+      }
+
+      if (!activeOpt) {
+        openPickModal(item, Math.max(1, targetQty), opts);
+        return;
+      }
+
+      setItemQuantity(item, targetQty, activeOpt);
+    }
+
+    function minusEntryQty(id) {
       const item = ENTRY_BY_ID[id];
       if (!item) return;
 
       const currentQty = getTotalQtyForId(id);
-      if (delta < 0 && currentQty <= 1) {
+      if (currentQty <= 1) {
+        delete draftQty[id];
         removeIdFromReceipt(id);
         return;
       }
 
-      const nextQty = Math.max(0, currentQty + delta);
-      if (nextQty === 0) {
-        removeIdFromReceipt(id);
-        return;
-      }
-
-      const opts = getAvailableOptions(item);
-      if (!opts.length) {
-        showToast("Unavailable", true);
-        return;
-      }
-
-      const activeOpt = resolveActiveOption(item);
+      const nextQty = currentQty - 1;
+      const activeOpt = resolveActiveOption(item) || getAvailableOptions(item)[0];
       if (activeOpt) {
+        delete draftQty[id];
         setItemQuantity(item, nextQty, activeOpt);
-        return;
       }
-      openPickModal(item, nextQty, opts);
     }
 
     function onCounterFocus(id, el) {
-      el.value = "";
+      if (el.value === "0") {
+        el.value = "";
+        draftQty[id] = "";
+      } else {
+        requestAnimationFrame(() => { try { el.select(); } catch (_) {} });
+      }
     }
 
     function onCounterTyped(id, rawVal) {
-      const item = ENTRY_BY_ID[id];
-      if (!item) return;
-
       const cleaned = String(rawVal ?? "").replace(/[^\d]/g, "");
       const el = document.getElementById("inp-" + id);
       if (el && el.value !== cleaned) el.value = cleaned;
+      draftQty[id] = cleaned;
+    }
 
+    function onCounterCommit(id) {
+      const item = ENTRY_BY_ID[id];
+      if (!item) return;
+
+      const el = document.getElementById("inp-" + id);
+      const raw = el ? el.value : (draftQty[id] ?? "");
+      const cleaned = String(raw).replace(/[^\d]/g, "");
       const num = cleaned ? parseInt(cleaned, 10) : 0;
+
       if (!num || num <= 0) {
-        removeIdFromReceipt(id);
+        delete draftQty[id];
+        if (getTotalQtyForId(id) > 0) {
+          removeIdFromReceipt(id);
+        } else {
+          syncCounterInput(id);
+        }
         return;
       }
 
@@ -1323,11 +1404,12 @@
       }
 
       const activeOpt = resolveActiveOption(item);
-      if (activeOpt) {
-        setItemQuantity(item, num, activeOpt, false);
+      if (!activeOpt) {
+        openPickModal(item, num, opts);
         return;
       }
-      openPickModal(item, num, opts);
+
+      setItemQuantity(item, num, activeOpt);
     }
 
     function removeIdFromReceipt(id) {
@@ -1431,16 +1513,21 @@
         if (added[k].id === item.id) delete added[k];
       }
 
-      added[`${item.id}::${opt.key}`] = {
-        id: item.id,
-        name: item.name,
-        tab: item.tab,
-        optionKey: opt.key,
-        optionLabel: opt.label,
-        tag: opt.tag,
-        unitPrice: opt.price,
-        qty
-      };
+      if (qty > 0) {
+        added[`${item.id}::${opt.key}`] = {
+          id: item.id,
+          name: item.name,
+          tab: item.tab,
+          optionKey: opt.key,
+          optionLabel: opt.label,
+          tag: opt.tag,
+          unitPrice: opt.price,
+          qty
+        };
+        draftQty[item.id] = String(qty);
+      } else {
+        delete draftQty[item.id];
+      }
 
       if (syncInput) {
         syncCounterInput(item.id);
@@ -1448,13 +1535,14 @@
 
       updateHeaderBadge();
       renderPopup();
-      showToast(`${qty}x ${opt.label} added`);
+      showToast(qty > 0 ? `${qty}x ${opt.label} added` : "Removed");
     }
 
     function removeAdded(cartKey) {
       const removedEntry = added[cartKey];
       delete added[cartKey];
       if (removedEntry) {
+        delete draftQty[removedEntry.id];
         syncCounterInput(removedEntry.id);
       }
       updateHeaderBadge();
@@ -1464,6 +1552,7 @@
 
     function clearAll() {
       added = {};
+      draftQty = {};
       syncAllVisibleCounters();
       updateHeaderBadge();
       renderMain();
@@ -1483,31 +1572,30 @@
       document.getElementById("calcModal").classList.remove("open");
     }
 
-    function getRowMeta(item) {
+    function getCardMeta(item) {
       if (item.tab === "wood" && WOOD_COLORS[item.id]) {
         const color = WOOD_COLORS[item.id];
         return {
-          rowCls: "row wood-row",
-          rowStyle: ` style="--wood-accent:${color};"`,
-          nameCls: "row-name wood-raw",
-          nameStyle: ` style="color:${color};"`
+          cardCls: "store-card wood-card",
+          cardStyle: ` style="--wood-accent:${color};"`,
+          titleCls: "card-title wood-raw",
+          titleStyle: ` style="color:${color};"`
         };
       }
-      return { rowCls: "row", rowStyle: "", nameCls: "row-name", nameStyle: "" };
+      return { cardCls: "store-card", cardStyle: "", titleCls: "card-title", titleStyle: "" };
     }
 
-    function renderEntryRow(item) {
-      const curQty = getTotalQtyForId(item.id);
+    function renderEntryCard(item) {
+      const displayQty = getDisplayQtyForId(item.id);
       const opts = getAvailableOptions(item);
       const singleOpt = getSingleOption(item);
       const activeFormKey = singleOpt ? singleOpt.key : (entryForms[item.id] || "");
-      const activeOpt = singleOpt || opts.find(o => o.key === activeFormKey);
-      const rowMeta = getRowMeta(item);
+      const activeOpt = singleOpt || opts.find(o => o.key === activeFormKey) || null;
+      const cardMeta = getCardMeta(item);
       const woodTagHtml = getWoodTagHtml(item);
 
-      const entryFormRow = (item.tab === "item" || item.tab === "wood") && opts.length > 1 ? `
-        <div class="row-form-editor">
-          ${activeOpt ? `<span class="row-selected-form">${formatSelectedOptionHtml(item, activeOpt)}</span>` : ""}
+      const optionControlsHtml = (item.tab === "item" || item.tab === "wood") && opts.length > 1 ? `
+        <div class="card-opt-row">
           <select class="single-form-select" onchange="setSingleEntryForm('${item.id}', this.value)">
             <option value="" ${activeFormKey === "" ? "selected" : ""}>None</option>
             ${opts.map(o => `<option value="${o.key}" ${activeFormKey === o.key ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
@@ -1516,27 +1604,34 @@
       ` : "";
 
       return `
-        <div class="${rowMeta.rowCls}"${rowMeta.rowStyle}>
-          <div class="row-info">
-            <div class="wood-title-wrap">
-              <div class="${rowMeta.nameCls}"${rowMeta.nameStyle}>${esc(item.name)}</div>
+        <div class="${cardMeta.cardCls}"${cardMeta.cardStyle}>
+          <div>
+            <div class="card-top">
+              <div class="${cardMeta.titleCls}"${cardMeta.titleStyle}>${esc(item.name)}</div>
               ${woodTagHtml}
             </div>
-            <div class="row-prices">${formatItemPriceLine(item)}</div>
-            ${entryFormRow}
+            <div class="price-stack" style="margin-top:8px;">
+              ${renderSelectedPriceBox(item, activeOpt)}
+              <div class="card-prices">${formatItemPriceLine(item)}</div>
+            </div>
           </div>
-          <div class="entry-box">
-            <button type="button" class="step-btn plus-btn" onclick="stepQty('${item.id}', 1)">+</button>
-            <input
-              id="inp-${item.id}"
-              class="count-input"
-              type="text"
-              inputmode="numeric"
-              value="${curQty > 0 ? curQty : ""}"
-              onfocus="onCounterFocus('${item.id}', this)"
-              oninput="onCounterTyped('${item.id}', this.value)"
-            />
-            <button type="button" class="step-btn minus-btn" onclick="stepQty('${item.id}', -1)">−</button>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            ${optionControlsHtml}
+            <div class="entry-box">
+              <button type="button" class="step-btn plus-btn" onclick="addEntryQty('${item.id}')">+</button>
+              <input
+                id="inp-${item.id}"
+                class="count-input"
+                type="text"
+                inputmode="numeric"
+                placeholder="0"
+                value="${esc(displayQty)}"
+                onfocus="onCounterFocus('${item.id}', this)"
+                oninput="onCounterTyped('${item.id}', this.value)"
+                onchange="onCounterCommit('${item.id}')"
+              />
+              <button type="button" class="step-btn minus-btn" onclick="minusEntryQty('${item.id}')">−</button>
+            </div>
           </div>
         </div>
       `;
@@ -1556,7 +1651,7 @@
       const tabChoices = getTabOptionChoices(tab);
 
       if (!activeSecs.length) {
-        resultsEl.innerHTML = `<div class="sec"><div class="row" style="color:var(--sub);">No matching entries found.</div></div>`;
+        resultsEl.innerHTML = `<div class="sec"><div style="padding:14px;color:var(--sub);">No matching entries found.</div></div>`;
         return;
       }
 
@@ -1596,7 +1691,9 @@
               <span>${esc(s)}</span>
               ${bulkControl}
             </div>
-            ${mainItems.map(renderEntryRow).join("")}
+            <div class="store-grid">
+              ${mainItems.map(renderEntryCard).join("")}
+            </div>
           </div>
         ` : "";
 
@@ -1606,7 +1703,9 @@
               <span>${esc(grp.label)}</span>
               ${!mainItems.length && idx === 0 ? bulkControl : ""}
             </div>
-            ${grp.items.map(renderEntryRow).join("")}
+            <div class="store-grid">
+              ${grp.items.map(renderEntryCard).join("")}
+            </div>
           </div>
         `).join("");
 
@@ -1619,31 +1718,31 @@
       renderSearchResults();
     }
 
-    function renderMain(preserveSearchFocus = false) {
+    function renderMain() {
       const main = document.getElementById("main");
       if (tab === "welcome") {
         main.innerHTML = `
           <div class="sec">
-            <div class="sec-head">Welcome</div>
-            <div class="welcome-nav-row">
+            <div class="sec-head">Sarm's Storefront Calculator</div>
+            <div class="welcome-grid">
               <button type="button" class="welcome-go-btn" onclick="setTab('wood')">
-                <div class="row-info">
-                  <div class="row-name">Wood</div>
-                  <div class="row-prices"><span class="nowrap-opt">1x1cut TL</span><span class="nowrap-opt">•</span><span class="nowrap-opt">Uncut TL</span></div>
+                <div>
+                  <div class="card-title">Wood</div>
+                  <div class="card-prices" style="margin-top:6px;border-top:none;padding-top:0;justify-content:flex-start;"><span class="nowrap-opt">1x1cut TL</span><span class="nowrap-opt">•</span><span class="nowrap-opt">Uncut TL</span></div>
                 </div>
                 <span style="color:var(--blue);font-weight:800;">Go →</span>
               </button>
               <button type="button" class="welcome-go-btn" onclick="setTab('item')">
-                <div class="row-info">
-                  <div class="row-name">Item</div>
-                  <div class="row-prices"><span class="nowrap-opt">Gift</span><span class="nowrap-opt">|</span><span class="nowrap-opt">Box</span><span class="nowrap-opt">|</span><span class="nowrap-opt">Loose</span></div>
+                <div>
+                  <div class="card-title">Item</div>
+                  <div class="card-prices" style="margin-top:6px;border-top:none;padding-top:0;justify-content:flex-start;"><span class="nowrap-opt">Gift</span><span class="nowrap-opt">|</span><span class="nowrap-opt">Box</span><span class="nowrap-opt">|</span><span class="nowrap-opt">Loose</span></div>
                 </div>
                 <span style="color:var(--blue);font-weight:800;">Go →</span>
               </button>
               <button type="button" class="welcome-go-btn" onclick="setTab('service')">
-                <div class="row-info">
-                  <div class="row-name">Service</div>
-                  <div class="row-prices"><span class="nowrap-opt">Price : <span class="price-val">Fixed</span></span></div>
+                <div>
+                  <div class="card-title">Service</div>
+                  <div class="card-prices" style="margin-top:6px;border-top:none;padding-top:0;justify-content:flex-start;"><span class="nowrap-opt">Price : <span class="price-val">Fixed</span></span></div>
                 </div>
                 <span style="color:var(--blue);font-weight:800;">Go →</span>
               </button>
@@ -1707,11 +1806,6 @@
         </select>
       `;
 
-      const prevSearch = document.getElementById("searchInput");
-      const hadFocus = preserveSearchFocus && document.activeElement === prevSearch;
-      const selStart = hadFocus ? prevSearch.selectionStart : null;
-      const selEnd = hadFocus ? prevSearch.selectionEnd : null;
-
       main.innerHTML = `
         <div class="bar">
           <input id="searchInput" type="text" placeholder="Search..." value="${esc(q)}" oninput="onSearchInput(this)" />
@@ -1722,16 +1816,6 @@
       `;
 
       renderSearchResults();
-
-      if (hadFocus) {
-        const nextSearch = document.getElementById("searchInput");
-        if (nextSearch) {
-          nextSearch.focus({ preventScroll: true });
-          if (selStart != null && selEnd != null) {
-            nextSearch.setSelectionRange(selStart, selEnd);
-          }
-        }
-      }
     }
 
     function renderPopup() {
