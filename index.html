@@ -27,13 +27,14 @@
       color: var(--text);
       font-size: 16px;
       line-height: 1.4;
+      padding-bottom: 84px;
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(6, 9, 15, 0.94);
+      background: rgba(6, 9, 15, 0.95);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       padding: 8px 12px;
@@ -57,7 +58,7 @@
     .brand-logo {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       margin: 0;
       font-size: 0.92rem;
       font-weight: 800;
@@ -93,11 +94,42 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     .tab.active {
-      background: rgba(59, 130, 246, 0.16);
+      background: rgba(59, 130, 246, 0.18);
       color: var(--text);
       border-color: var(--blue);
+    }
+
+    .tab-hit {
+      background: rgba(52, 199, 123, 0.18);
+      color: #86efac;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .guide-btn {
+      background: var(--card-2);
+      color: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 6px 10px;
+      min-height: 36px;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .guide-btn:hover {
+      border-color: var(--blue);
+      color: var(--text);
     }
 
     .header-add-btn {
@@ -115,31 +147,39 @@
       flex-shrink: 0;
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       header { padding: 8px 10px; gap: 6px; }
-      .header-left { gap: 6px; }
-      .brand-logo { font-size: 0.84rem; gap: 4px; }
-      .brand-mark { width: 16px; height: 16px; }
-      .tabs { gap: 4px; }
+      .brand-logo span { display: none; }
       .tab { padding: 5px 8px; min-height: 34px; font-size: 0.82rem; }
+      .guide-btn { padding: 5px 8px; min-height: 34px; font-size: 0.8rem; }
       .header-add-btn { padding: 5px 9px; min-height: 34px; font-size: 0.82rem; }
     }
 
     main {
-      max-width: 980px;
-      margin: 14px auto 36px;
+      max-width: 1020px;
+      margin: 12px auto 24px;
       padding: 0 14px;
+    }
+
+    @media (max-width: 520px) {
+      main { padding: 0 10px; }
+    }
+
+    .controls-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
     }
 
     .bar {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 16px;
-      padding: 10px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
       flex-wrap: wrap;
     }
 
@@ -153,8 +193,8 @@
 
     .search-wrap {
       position: relative;
-      flex: 1 1 180px;
-      min-width: 120px;
+      flex: 1 1 200px;
+      min-width: 140px;
       display: flex;
       align-items: center;
     }
@@ -184,33 +224,101 @@
     }
     .search-clear.visible { display: inline-flex; }
 
-    .bar select {
-      min-height: 40px;
-      padding: 6px 10px;
-      font-size: 0.86rem;
-      font-weight: 700;
+    .bulk-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    @media (max-width: 520px) {
-      main { padding: 0 10px; }
-      .bar { gap: 6px; padding: 8px; }
-      .search-wrap { flex: 1 1 100%; }
-      .search-wrap input { min-height: 38px; font-size: 0.9rem; }
-      .bar select { flex: 1 1 auto; min-height: 38px; font-size: 0.8rem; }
+    .seg-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .seg-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--sub);
+      margin-right: 2px;
+      white-space: nowrap;
+    }
+
+    .seg-btn {
+      background: var(--bg);
+      color: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 5px 9px;
+      min-height: 32px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-btn:hover {
+      border-color: var(--blue);
+      color: var(--text);
+    }
+    .seg-btn.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--blue);
+      color: var(--text);
+    }
+    .seg-btn.cart-filter.active {
+      background: rgba(52, 199, 123, 0.18);
+      border-color: var(--green);
+      color: #86efac;
+    }
+
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      background: var(--bg);
+      color: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 11px;
+      min-height: 30px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cat-chip:hover {
+      border-color: var(--blue);
+      color: var(--text);
+    }
+    .cat-chip.active {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--blue);
+      color: var(--text);
     }
 
     .sec {
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       overflow: hidden;
     }
 
     .sec-head {
-      padding: 11px 14px;
+      padding: 10px 14px;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.98rem;
       background: var(--card-2);
       border-bottom: 1px solid var(--line);
       display: flex;
@@ -223,33 +331,26 @@
     .sec-bulk-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 0.88rem;
+      gap: 5px;
+      font-size: 0.8rem;
       font-weight: 700;
       color: var(--sub);
-    }
-
-    .sec-bulk-select {
-      min-height: 34px;
-      padding: 4px 9px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      background: var(--bg);
+      flex-wrap: wrap;
     }
 
     /* Storefront Catalog Grid */
     .store-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-      gap: 12px;
-      padding: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 11px;
+      padding: 12px;
     }
 
     @media (max-width: 600px) {
       .store-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-        padding: 10px;
+        gap: 9px;
+        padding: 9px;
       }
     }
 
@@ -257,13 +358,13 @@
       background: var(--card-2);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
 
     .store-card:hover {
@@ -271,8 +372,8 @@
     }
 
     .store-card.in-cart {
-      border-color: rgba(52, 199, 123, 0.65);
-      box-shadow: inset 0 0 0 1px rgba(52, 199, 123, 0.2);
+      border-color: rgba(52, 199, 123, 0.7);
+      box-shadow: inset 0 0 0 1px rgba(52, 199, 123, 0.22);
     }
 
     .store-card.wood-card {
@@ -283,27 +384,27 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
     }
 
     .card-title {
       font-weight: 800;
-      font-size: 1.05rem;
-      line-height: 1.22;
+      font-size: 1rem;
+      line-height: 1.2;
       word-break: break-word;
     }
 
     .card-title.wood-raw {
-      font-size: 1.25rem;
+      font-size: 1.18rem;
       letter-spacing: 0.01em;
     }
 
     .rarity-tag {
       display: inline-flex;
       align-items: center;
-      padding: 2px 8px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 800;
       letter-spacing: 0.02em;
       line-height: 1.25;
@@ -333,18 +434,31 @@
       border-color: rgba(217, 70, 239, 0.38);
     }
 
+    .cart-summary-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(52, 199, 123, 0.12);
+      border: 1px solid rgba(52, 199, 123, 0.28);
+      border-radius: 6px;
+      padding: 3px 7px;
+      margin-top: 6px;
+      line-height: 1.25;
+    }
+
     .price-stack {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       background: rgba(0, 0, 0, 0.38);
       border: 1px solid rgba(23, 39, 66, 0.9);
       border-radius: 8px;
-      padding: 8px 6px;
+      padding: 7px 6px;
       text-align: center;
       min-width: 0;
+      margin-top: 7px;
     }
 
     .selected-price-box {
@@ -359,20 +473,14 @@
     .selected-price-val {
       color: var(--green);
       font-weight: 900;
-      font-size: 1.48rem;
+      font-size: 1.38rem;
       letter-spacing: -0.02em;
       white-space: nowrap;
     }
 
-    .selected-price-val.unselected {
-      color: var(--sub);
-      font-size: 1.1rem;
-      font-weight: 800;
-    }
-
     .selected-price-sub {
       color: var(--sub);
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       font-weight: 700;
       margin-top: 2px;
       white-space: nowrap;
@@ -385,10 +493,10 @@
       justify-content: center;
       flex-wrap: nowrap;
       gap: 4px;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       color: var(--sub);
       border-top: 1px solid rgba(23, 39, 66, 0.75);
-      padding-top: 5px;
+      padding-top: 4px;
       white-space: nowrap;
       overflow-x: auto;
       scrollbar-width: none;
@@ -396,8 +504,8 @@
     .card-prices::-webkit-scrollbar { display: none; }
 
     @media (max-width: 600px) {
-      .selected-price-val { font-size: 1.26rem; }
-      .card-prices { font-size: 0.64rem; gap: 3px; }
+      .selected-price-val { font-size: 1.18rem; }
+      .card-prices { font-size: 0.62rem; gap: 3px; }
     }
 
     .price-val {
@@ -410,23 +518,36 @@
       flex-shrink: 0;
     }
 
-    .card-opt-row {
+    /* 1-Tap Pill Buttons */
+    .pill-row {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
+      gap: 4px;
+      width: 100%;
     }
 
-    .single-form-select {
-      min-height: 34px;
-      padding: 3px 8px;
-      font-size: 0.84rem;
-      font-weight: 700;
+    .opt-pill {
+      flex: 1 1 0;
+      min-height: 32px;
+      padding: 4px 5px;
+      font-size: 0.76rem;
+      font-weight: 800;
       background: var(--bg);
-      flex: 1 1 auto;
-      min-width: 90px;
-      width: 100%;
+      color: var(--sub);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .opt-pill:hover {
+      border-color: var(--blue);
+      color: var(--text);
+    }
+    .opt-pill.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--blue);
+      color: #ffffff;
     }
 
     .entry-box {
@@ -437,8 +558,8 @@
     }
 
     .step-btn {
-      flex: 0 0 38px;
-      height: 38px;
+      flex: 0 0 36px;
+      height: 36px;
       padding: 0;
       font-size: 1.15rem;
       font-weight: 800;
@@ -446,6 +567,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      user-select: none;
     }
 
     .plus-btn {
@@ -463,91 +585,90 @@
     .count-input {
       flex: 1 1 auto;
       min-width: 0;
-      height: 38px;
+      height: 36px;
       text-align: center;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 0.98rem;
       background: var(--bg);
       padding: 4px;
     }
 
-    /* Welcome Storefront Hub */
-    .welcome-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      padding: 14px;
-    }
-
-    .welcome-go-btn {
-      width: 100%;
-      text-align: left;
-      padding: 14px;
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      cursor: pointer;
-      display: flex;
+    /* Sticky Bottom Bar */
+    .sticky-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(6, 9, 15, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--blue);
+      padding: 9px 14px;
+      display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-    .welcome-go-btn:hover {
-      border-color: var(--blue);
-      background: rgba(59, 130, 246, 0.12);
-    }
-
-    .welcome-guide {
-      padding: 0 14px 14px;
-      display: flex;
-      flex-direction: column;
       gap: 10px;
     }
+    .sticky-bar.visible {
+      display: flex;
+    }
 
-    .guide-card {
+    .sticky-summary {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.2;
+    }
+
+    .sticky-count {
+      font-size: 0.78rem;
+      color: var(--sub);
+      font-weight: 700;
+    }
+
+    .sticky-total {
+      font-size: 1.15rem;
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .sticky-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .sticky-view-btn {
       background: var(--card-2);
       border: 1px solid var(--line);
-      border-left: 3px solid var(--blue);
-      border-radius: 10px;
-      padding: 11px 13px;
-    }
-
-    .guide-title {
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 12px;
+      min-height: 38px;
+      font-size: 0.86rem;
       font-weight: 800;
-      font-size: 0.98rem;
-      color: var(--text);
-      margin-bottom: 4px;
+      cursor: pointer;
     }
 
-    .guide-text {
-      margin: 0;
-      color: var(--sub);
-      font-size: 0.92rem;
-      line-height: 1.45;
+    .sticky-copy-btn {
+      background: var(--green);
+      border: 1px solid var(--green);
+      color: #06180e;
+      border-radius: 8px;
+      padding: 8px 13px;
+      min-height: 38px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      cursor: pointer;
     }
 
-    .guide-text + .guide-text { margin-top: 8px; }
-
-    .guide-list, .guide-examples {
-      margin: 6px 0 0;
-      padding-left: 20px;
-      color: var(--sub);
-      font-size: 0.92rem;
-      line-height: 1.45;
-    }
-
-    .guide-list li + li, .guide-examples li + li { margin-top: 6px; }
-
-    .guide-text strong, .guide-list strong, .guide-examples strong {
-      color: var(--text);
-    }
-
-    /* Modals */
+    /* Modals & Guide */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.8);
+      background: rgba(0, 0, 0, 0.82);
       z-index: 50;
       padding: 14px;
       align-items: center;
@@ -557,8 +678,8 @@
 
     .modal {
       width: 100%;
-      max-width: 520px;
-      max-height: 86vh;
+      max-width: 560px;
+      max-height: 88vh;
       background: var(--card);
       border: 1px solid var(--blue);
       border-radius: 12px;
@@ -567,7 +688,7 @@
       flex-direction: column;
       gap: 12px;
       overflow-y: auto;
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
 
     .modal-top {
@@ -577,47 +698,14 @@
       gap: 8px;
     }
 
-    .modal-top h2 { margin: 0; font-size: 1.2rem; }
-
-    .pick-msg {
-      background: rgba(59, 130, 246, 0.14);
-      border: 1px solid var(--blue);
-      color: #93c5fd;
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.96rem;
-      font-weight: 600;
-    }
-
-    .popup-bulk-box, .popup-single-editor {
-      background: var(--card-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 0.95rem;
-    }
-    .popup-single-editor { border-color: var(--blue); }
-
-    .popup-bulk-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      flex-wrap: wrap;
-    }
+    .modal-top h2 { margin: 0; font-size: 1.18rem; }
 
     .added-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 46vh;
+      max-height: 48vh;
       overflow-y: auto;
-      font-size: 0.98rem;
     }
 
     .added-item {
@@ -626,21 +714,31 @@
       justify-content: space-between;
       gap: 10px;
       background: var(--card-2);
+      border: 1px solid var(--line);
       padding: 10px 12px;
       border-radius: 8px;
-      font-size: 0.98rem;
+      flex-wrap: wrap;
+    }
+
+    .receipt-opt-select {
+      min-height: 30px;
+      padding: 2px 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--bg);
+      margin-top: 4px;
     }
 
     .receipt-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-shrink: 0;
     }
 
     .mini-step-btn {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       padding: 0;
       font-weight: 800;
       cursor: pointer;
@@ -650,16 +748,16 @@
     }
 
     .rm-btn {
-      min-height: 32px;
-      padding: 4px 10px;
+      min-height: 30px;
+      padding: 4px 9px;
       color: var(--red);
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 700;
     }
 
     .total-line {
-      font-size: 1.5rem;
+      font-size: 1.45rem;
       font-weight: 800;
       color: var(--green);
       display: flex;
@@ -674,8 +772,8 @@
 
     .modal-actions button {
       flex: 1;
-      min-height: 44px;
-      font-size: 1rem;
+      min-height: 42px;
+      font-size: 0.98rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -686,9 +784,47 @@
       color: #06180e;
     }
 
+    .guide-card {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--blue);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .guide-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .guide-text {
+      margin: 0;
+      color: var(--sub);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .guide-text + .guide-text { margin-top: 6px; }
+
+    .guide-list, .guide-examples {
+      margin: 6px 0 0;
+      padding-left: 20px;
+      color: var(--sub);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .guide-list li + li, .guide-examples li + li { margin-top: 5px; }
+
+    .guide-text strong, .guide-list strong, .guide-examples strong {
+      color: var(--text);
+    }
+
     .toast {
       position: fixed;
-      top: 64px;
+      top: 62px;
       right: 14px;
       background: var(--blue);
       color: #ffffff;
@@ -697,7 +833,7 @@
       border-radius: 8px;
       display: none;
       z-index: 70;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     .toast.warn {
       background: var(--warn);
@@ -715,37 +851,77 @@
           <path d="M9.5 6.5H13.5V10.5" stroke="#34c77b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           <circle cx="6" cy="6.5" r="1.5" fill="#3b82f6"/>
         </svg>
-        <span>LT2 Calculator</span>
+        <span>LT2 Calc</span>
       </div>
-      <nav class="tabs">
-        <button class="tab active" data-tab="welcome" onclick="setTab('welcome')">Welcome!</button>
-        <button class="tab" data-tab="wood" onclick="setTab('wood')">Wood</button>
-        <button class="tab" data-tab="item" onclick="setTab('item')">Item</button>
-        <button class="tab" data-tab="service" onclick="setTab('service')">Service</button>
+      <nav class="tabs" id="navTabs">
+        <button class="tab active" data-tab="wood" onclick="setTab('wood')">Wood <span class="tab-hit" id="hit-wood" style="display:none;"></span></button>
+        <button class="tab" data-tab="item" onclick="setTab('item')">Item <span class="tab-hit" id="hit-item" style="display:none;"></span></button>
+        <button class="tab" data-tab="service" onclick="setTab('service')">Service <span class="tab-hit" id="hit-service" style="display:none;"></span></button>
       </nav>
     </div>
-    <button class="header-add-btn" id="headerAddBtn" onclick="openPopup()">Receipt (0)</button>
+    <button type="button" class="guide-btn" onclick="openGuideModal()">Guide</button>
+    <button type="button" class="header-add-btn" id="headerAddBtn" onclick="openPopup()">Receipt (0)</button>
   </header>
 
   <main id="main"></main>
 
-  <div class="modal-backdrop" id="pickModal" onclick="if(event.target===this)closePickModal()">
-    <div class="modal">
-      <div class="modal-top">
-        <h2 id="pickTitle">Select an Option</h2>
-        <button style="min-height:40px;padding:6px 12px;cursor:pointer;" onclick="closePickModal()">✕</button>
-      </div>
-      <div class="pick-msg" id="pickReason">Please pick an option to add this.</div>
-      <div id="pickBulkArea"></div>
-      <div id="pickSingleEditorArea"></div>
+  <div class="sticky-bar" id="stickyBar">
+    <div class="sticky-summary">
+      <span class="sticky-count" id="stickyCount">0 items</span>
+      <span class="sticky-total" id="stickyTotal">$0</span>
+    </div>
+    <div class="sticky-actions">
+      <button type="button" class="sticky-view-btn" onclick="openPopup()">Receipt</button>
+      <button type="button" class="sticky-copy-btn" onclick="copyDiscord()">Copy Discord</button>
     </div>
   </div>
 
+  <!-- Guide Modal -->
+  <div class="modal-backdrop" id="guideModal" onclick="if(event.target===this)closeGuideModal()">
+    <div class="modal">
+      <div class="modal-top">
+        <h2>Sarm's Storefront Guide</h2>
+        <button type="button" style="min-height:38px;padding:6px 12px;cursor:pointer;" onclick="closeGuideModal()">✕</button>
+      </div>
+      <div class="guide-card" style="border-left-color:#34c77b;">
+        <div class="guide-title">What is TL?</div>
+        <p class="guide-text">TL is a shortened name for <strong>Truckload</strong> and if you've seen a TL for <strong>1x1cut</strong> wood you cant be expecting an overflowing wood within the truckbed, TL means count is uncertain sometimes full, sometimes half 😶‍🌫️.</p>
+      </div>
+      <div class="guide-card" style="border-left-color:#3b82f6;">
+        <div class="guide-title">Fast Calculator Guide</div>
+        <ol class="guide-list">
+          <li><strong>Select Options:</strong> Tap <strong>1x1cut TL</strong> / <strong>Uncut TL</strong> on wood or <strong>Gift</strong> / <strong>Box</strong> / <strong>Loose</strong> on items to choose which option is active.</li>
+          <li><strong>Counting:</strong> Use <strong>+</strong>, <strong>−</strong> (or hold <strong>+</strong> / <strong>−</strong> to rapid-count), or type a number and press <strong>Enter</strong>.</li>
+          <li><strong>First-Letter Search &amp; Filters:</strong> Search matches from the start of names/tags/aliases across Wood, Item, and Service. Use category chips or <strong>In Receipt Only</strong> to filter quickly.</li>
+          <li><strong>Quick Copy:</strong> Use the bottom bar or open <strong>Receipt</strong> to adjust quantities, swap options, and copy for Discord.</li>
+        </ol>
+      </div>
+      <div class="guide-card" style="border-left-color:#f5b841;">
+        <div class="guide-title">Why's the Uncut wood prices higher than the 1x1cut?</div>
+        <p class="guide-text">You can just try it yourself if your truly curious.</p>
+        <p class="guide-text"><strong>Here's how to get or make uncut wood:</strong> go cut some tree and get the largest piece of logs/wood even if its longer than the truckbed, and dont get the other small pieces of wood and just find another tree that you want and get the biggest again and again until u get 18planks also no cut, and finally fit all the 18planks in a truck.</p>
+      </div>
+      <div class="guide-card" style="border-left-color:#cf66ff;">
+        <div class="guide-title">What is the difference between Tree,Logs,Planks?</div>
+        <p class="guide-text"><strong>Tree :</strong> tree is a tree if you cut down a tree that will not be a tree</p>
+        <p class="guide-text"><strong>Logs :</strong> logs is when you cut the tree thats called Log but if you cut it into 2 or more its called Logs with an S.</p>
+        <p class="guide-text"><strong>Plank :</strong> plank is when you put the logs inside the sawmill and longer name of it is Processed wood.</p>
+        <p class="guide-text"><strong>adds-on:</strong> <strong>WOOD</strong> is the best to call it if your selling or buying. not Tree,Logs or even Planks↓</p>
+        <ul class="guide-examples">
+          <li>ex. if you use the 3names of the wood: <strong>Can i buy some palmtree 1x1cut?.</strong></li>
+          <li>or: <strong>im selling phantom logs for only whatnot.</strong></li>
+          <li>or: <strong>im looking for zombieplanks 1x1cut.</strong></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
   <div class="modal-backdrop" id="calcModal" onclick="if(event.target===this)closePopup()">
     <div class="modal">
       <div class="modal-top">
         <h2>Receipt</h2>
-        <button style="min-height:40px;padding:6px 12px;cursor:pointer;" onclick="closePopup()">✕</button>
+        <button type="button" style="min-height:38px;padding:6px 12px;cursor:pointer;" onclick="closePopup()">✕</button>
       </div>
       <div class="added-list" id="addedList"></div>
       <div class="total-line">
@@ -753,8 +929,8 @@
         <span id="popupTotal">$0</span>
       </div>
       <div class="modal-actions">
-        <button class="copy-btn" onclick="copyDiscord()">Copy Reciept</button>
-        <button style="color:var(--red);" onclick="clearAll()">Clear</button>
+        <button type="button" class="copy-btn" onclick="copyDiscord()">Copy Receipt</button>
+        <button type="button" style="color:var(--red);" onclick="clearAll()">Clear</button>
       </div>
     </div>
   </div>
@@ -763,7 +939,7 @@
 
   <script>
     // ==================== EDITABLE DATA (COLORS, ALIASES & PRICES) ====================
-    const STORAGE_KEY = "lt2_calc_state_v2";
+    const STORAGE_KEY = "lt2_calc_state_v5";
 
     const SEARCH_ALIASES = {
       glorbitems: [
@@ -1033,17 +1209,25 @@
     const ENTRY_BY_ID = Object.fromEntries(DEFAULT_ENTRIES.map(e => [e.id, e]));
     let added = {};
     let draftQty = {};
-    let pendingPick = null;
     let sectionForms = {};
     let allTabForms = {};
     let entryForms = {};
-    let tab = "welcome";
+    let tab = "wood";
     let q = "";
     let secFilter = "ALL";
+    let onlyInCart = false;
+    let holdTimer = null;
+    let holdInterval = null;
+
+    function cleanCategoryLabel(raw) {
+      return String(raw ?? "").replace(/[<>]/g, "").trim();
+    }
 
     function saveState() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ added, sectionForms, allTabForms, entryForms }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          added, sectionForms, allTabForms, entryForms, lastTab: tab
+        }));
       } catch (_) {}
     }
 
@@ -1056,6 +1240,7 @@
         if (parsed.sectionForms && typeof parsed.sectionForms === "object") sectionForms = parsed.sectionForms;
         if (parsed.allTabForms && typeof parsed.allTabForms === "object") allTabForms = parsed.allTabForms;
         if (parsed.entryForms && typeof parsed.entryForms === "object") entryForms = parsed.entryForms;
+        if (["wood", "item", "service"].includes(parsed.lastTab)) tab = parsed.lastTab;
       } catch (_) {}
     }
 
@@ -1100,44 +1285,6 @@
       return `<span class="${cls}">${esc(item.tag)}</span>`;
     }
 
-    function setTab(t) {
-      tab = t;
-      secFilter = "ALL";
-      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
-      renderMain();
-    }
-
-    function normalizeSearchKey(str) {
-      return String(str ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    }
-
-    function matchesSearchQuery(entry, rawQuery) {
-      const trimmed = String(rawQuery ?? "").trim();
-      if (!trimmed) return true;
-
-      const compactQuery = normalizeSearchKey(trimmed);
-      const matchedIds = new Set();
-
-      if (compactQuery) {
-        for (const [aliasKey, ids] of Object.entries(SEARCH_ALIASES)) {
-          const compactAlias = normalizeSearchKey(aliasKey);
-          if (compactAlias && (compactAlias.includes(compactQuery) || compactQuery.includes(compactAlias))) {
-            for (const id of ids) matchedIds.add(id);
-          }
-        }
-      }
-
-      if (matchedIds.has(entry.id)) return true;
-
-      const lowerQuery = trimmed.toLowerCase();
-      if (entry.name.toLowerCase().includes(lowerQuery)) return true;
-      if (entry.tag && String(entry.tag).toLowerCase().includes(lowerQuery)) return true;
-      if (entry.groupLabel && entry.groupLabel.toLowerCase().includes(lowerQuery)) return true;
-      if (compactQuery && normalizeSearchKey(entry.name).includes(compactQuery)) return true;
-
-      return false;
-    }
-
     function getAvailableOptions(item) {
       if (!item) return [];
       if (item.tab === "wood") {
@@ -1154,11 +1301,6 @@
         return opts;
       }
       return [{ key: "service", label: "Service", tag: "", price: Number(item.price) || 0 }];
-    }
-
-    function getSingleOption(item) {
-      const opts = getAvailableOptions(item);
-      return opts.length === 1 ? opts[0] : null;
     }
 
     function getTabOptionChoices(targetTab) {
@@ -1182,6 +1324,71 @@
       return `${targetTab}:${sectionName}`;
     }
 
+    function resolveActiveOption(item) {
+      const opts = getAvailableOptions(item);
+      if (!opts.length) return null;
+      if (item.tab === "service" || opts.length === 1) return opts[0];
+
+      const chosenKey = entryForms[item.id] || sectionForms[secKey(item.tab, item.section)] || allTabForms[item.tab] || opts[0].key;
+      return opts.find(o => o.key === chosenKey) || opts[0];
+    }
+
+    function setTab(t) {
+      tab = t;
+      secFilter = "ALL";
+      onlyInCart = false;
+      saveState();
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
+      renderMain();
+    }
+
+    function normalizeSearchKey(str) {
+      return String(str ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function matchesSearchQuery(entry, rawQuery) {
+      const trimmed = String(rawQuery ?? "").trim();
+      if (!trimmed) return true;
+
+      const lowerQuery = trimmed.toLowerCase();
+      const compactQuery = normalizeSearchKey(trimmed);
+
+      if (compactQuery) {
+        for (const [aliasKey, ids] of Object.entries(SEARCH_ALIASES)) {
+          const compactAlias = normalizeSearchKey(aliasKey);
+          if (compactAlias && compactAlias.startsWith(compactQuery) && ids.includes(entry.id)) {
+            return true;
+          }
+        }
+      }
+
+      if (entry.name.toLowerCase().startsWith(lowerQuery)) return true;
+      if (entry.tag && String(entry.tag).toLowerCase().startsWith(lowerQuery)) return true;
+      if (entry.groupLabel && cleanCategoryLabel(entry.groupLabel).toLowerCase().startsWith(lowerQuery)) return true;
+      if (compactQuery && normalizeSearchKey(entry.name).startsWith(compactQuery)) return true;
+
+      return false;
+    }
+
+    function updateGlobalSearchBadges() {
+      const trimmed = q.trim();
+      for (const t of ["wood", "item", "service"]) {
+        const badge = document.getElementById("hit-" + t);
+        if (!badge) continue;
+        if (!trimmed) {
+          badge.style.display = "none";
+          continue;
+        }
+        const count = DEFAULT_ENTRIES.filter(e => e.tab === t && matchesSearchQuery(e, trimmed)).length;
+        if (count > 0 && t !== tab) {
+          badge.textContent = String(count);
+          badge.style.display = "inline-flex";
+        } else {
+          badge.style.display = "none";
+        }
+      }
+    }
+
     function setSectionState(targetTab, sectionName, formKey) {
       const cleanForm = formKey || "";
       sectionForms[secKey(targetTab, sectionName)] = cleanForm;
@@ -1189,22 +1396,14 @@
 
       for (const item of DEFAULT_ENTRIES) {
         if (item.tab !== targetTab || item.section !== sectionName) continue;
-        const singleOpt = getSingleOption(item);
-        if (singleOpt) {
-          entryForms[item.id] = singleOpt.key;
-          if (!cleanForm || cleanForm === singleOpt.key) appliedCount++;
-          continue;
-        }
         if (!cleanForm) {
-          entryForms[item.id] = "";
+          delete entryForms[item.id];
           continue;
         }
         const avail = getAvailableOptions(item);
         if (avail.some(o => o.key === cleanForm)) {
           entryForms[item.id] = cleanForm;
           appliedCount++;
-        } else if (!avail.some(o => o.key === entryForms[item.id])) {
-          entryForms[item.id] = "";
         }
       }
       return appliedCount;
@@ -1216,11 +1415,12 @@
       saveState();
       renderMain();
 
+      const cleanSec = cleanCategoryLabel(sectionName);
       if (!cleanForm) {
-        showToast(`${sectionName}: None`);
+        showToast(`${cleanSec}: Default`);
       } else {
         const optDef = getTabOptionChoices(targetTab).find(o => o.key === cleanForm);
-        showToast(`${sectionName}: ${optDef ? optDef.label : cleanForm} (${appliedCount})`);
+        showToast(`${cleanSec}: ${optDef ? optDef.label : cleanForm} (${appliedCount})`);
       }
     }
 
@@ -1237,49 +1437,29 @@
 
       const noun = targetTab === "wood" ? "All wood" : "All items";
       if (!cleanForm) {
-        showToast(`${noun}: None`);
+        showToast(`${noun}: Default`);
       } else {
         const optDef = getTabOptionChoices(targetTab).find(o => o.key === cleanForm);
         showToast(`${noun}: ${optDef ? optDef.label : cleanForm}`);
       }
     }
 
-    function setSingleEntryForm(entryId, formKey, addIfPending = false) {
+    function selectPill(entryId, formKey) {
       const item = ENTRY_BY_ID[entryId];
-      if (!item || (item.tab !== "item" && item.tab !== "wood")) return;
-
-      const cleanForm = formKey || "";
+      if (!item) return;
       const opts = getAvailableOptions(item);
-      if (cleanForm && !opts.some(o => o.key === cleanForm)) {
-        showToast(`${item.name} option not available`, true);
-        return;
-      }
+      const opt = opts.find(o => o.key === formKey);
+      if (!opt) return;
 
-      entryForms[item.id] = cleanForm;
+      entryForms[item.id] = opt.key;
       delete draftQty[item.id];
       saveState();
-
-      if (addIfPending && pendingPick && pendingPick.id === item.id && cleanForm) {
-        const qty = pendingPick.qty;
-        const opt = opts.find(o => o.key === cleanForm);
-        closePickModal();
-        renderMain();
-        if (opt) setItemQuantity(item, qty, opt);
-        return;
-      }
-
-      renderMain();
-
-      if (cleanForm) {
-        const opt = opts.find(o => o.key === cleanForm);
-        showToast(`${item.name}: ${opt ? opt.label : cleanForm}`);
-      } else {
-        showToast(`${item.name}: None`);
-      }
+      renderSearchResults();
+      showToast(`${item.name}: ${opt.label}`);
     }
 
     function formatItemPriceLine(item) {
-      if (item.tab === "service") return `<span class="nowrap-opt">Price : ${priceHtml(fmt(item.price))}</span>`;
+      if (item.tab === "service") return `<span class="nowrap-opt">Fixed : ${priceHtml(fmt(item.price))}</span>`;
       const opts = getAvailableOptions(item);
       if (!opts.length) return `<span class="nowrap-opt">Unavailable</span>`;
       if (item.tab === "wood") {
@@ -1293,15 +1473,15 @@
         return `
           <div class="selected-price-box">
             <span class="selected-price-val">${esc(fmt(item.price))}</span>
-            <span class="selected-price-sub">Service Price</span>
+            <span class="selected-price-sub">Service</span>
           </div>
         `;
       }
       if (!activeOpt) {
         return `
           <div class="selected-price-box">
-            <span class="selected-price-val unselected">?</span>
-            <span class="selected-price-sub">?</span>
+            <span class="selected-price-val">$0</span>
+            <span class="selected-price-sub">Select</span>
           </div>
         `;
       }
@@ -1313,25 +1493,20 @@
       `;
     }
 
-    function getQtyForActiveOption(item) {
-      const activeOpt = resolveActiveOption(item);
-      if (activeOpt) {
-        const exact = added[`${item.id}::${activeOpt.key}`];
-        return exact ? exact.qty : 0;
-      }
-      let sum = 0;
-      for (const entry of Object.values(added)) {
-        if (entry.id === item.id) sum += entry.qty;
-      }
-      return sum;
+    function getCartEntriesForId(id) {
+      return Object.entries(added)
+        .filter(([, entry]) => entry.id === id && entry.qty > 0)
+        .map(([cartKey, entry]) => ({ cartKey, ...entry }));
     }
 
     function getTotalQtyForId(id) {
-      let sum = 0;
-      for (const entry of Object.values(added)) {
-        if (entry.id === id) sum += entry.qty;
-      }
-      return sum;
+      return getCartEntriesForId(id).reduce((sum, e) => sum + e.qty, 0);
+    }
+
+    function getQtyForActiveOption(item) {
+      const activeOpt = resolveActiveOption(item);
+      if (!activeOpt) return 0;
+      return added[`${item.id}::${activeOpt.key}`]?.qty || 0;
     }
 
     function getDisplayQtyForId(id) {
@@ -1362,72 +1537,56 @@
       }
     }
 
-    function resolveActiveOption(item) {
-      const opts = getAvailableOptions(item);
-      if (!opts.length) return null;
-      if (item.tab === "service" || opts.length === 1) return opts[0];
-
-      const chosenKey = entryForms[item.id] || sectionForms[secKey(item.tab, item.section)] || "";
-      if (!chosenKey) return null;
-      return opts.find(o => o.key === chosenKey) || null;
-    }
-
     function addEntryQty(id) {
       const item = ENTRY_BY_ID[id];
       if (!item) return;
-
-      const opts = getAvailableOptions(item);
-      if (!opts.length) {
-        showToast("Unavailable", true);
-        return;
-      }
-
       const activeOpt = resolveActiveOption(item);
+      if (!activeOpt) return;
+
       const el = document.getElementById("inp-" + id);
       const raw = el ? el.value : (draftQty[id] ?? "");
       const cleaned = String(raw).replace(/[^\d]/g, "");
       const typedQty = cleaned === "" ? 0 : parseInt(cleaned, 10);
       const currentQty = getQtyForActiveOption(item);
 
-      let targetQty = typedQty;
-      if (typedQty === currentQty || (cleaned === "" && currentQty > 0)) {
-        targetQty = currentQty + 1;
-      } else if (typedQty <= 0 && currentQty === 0) {
-        targetQty = 1;
-      }
+      const targetQty = (typedQty > 0 && typedQty !== currentQty) ? typedQty : currentQty + 1;
 
-      if (!activeOpt) {
-        openPickModal(item, Math.max(1, targetQty), opts);
-        return;
-      }
-
-      setItemQuantity(item, targetQty, activeOpt);
+      entryForms[item.id] = activeOpt.key;
+      setItemQuantity(item, targetQty, activeOpt, true);
     }
 
     function minusEntryQty(id) {
       const item = ENTRY_BY_ID[id];
       if (!item) return;
-
       const activeOpt = resolveActiveOption(item);
-      const currentQty = getQtyForActiveOption(item);
+      if (!activeOpt) return;
 
+      const currentQty = getQtyForActiveOption(item);
       if (currentQty <= 1) {
         delete draftQty[id];
-        if (activeOpt) {
-          removeCartKey(`${item.id}::${activeOpt.key}`);
-        } else {
-          removeIdFromReceipt(id);
-        }
+        removeCartKey(`${item.id}::${activeOpt.key}`);
         return;
       }
-
-      const nextQty = currentQty - 1;
-      const targetOpt = activeOpt || getAvailableOptions(item)[0];
-      if (targetOpt) {
-        delete draftQty[id];
-        setItemQuantity(item, nextQty, targetOpt);
-      }
+      setItemQuantity(item, currentQty - 1, activeOpt, true);
     }
+
+    function startHold(id, dir) {
+      stopHold();
+      holdTimer = setTimeout(() => {
+        holdInterval = setInterval(() => {
+          if (dir > 0) addEntryQty(id);
+          else minusEntryQty(id);
+        }, 95);
+      }, 360);
+    }
+
+    function stopHold() {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      if (holdInterval) { clearInterval(holdInterval); holdInterval = null; }
+    }
+
+    document.addEventListener("pointerup", stopHold);
+    document.addEventListener("pointercancel", stopHold);
 
     function onCounterFocus(id, el) {
       if (el.value === "0") {
@@ -1445,40 +1604,36 @@
       draftQty[id] = cleaned;
     }
 
+    function onCounterKeydown(e, id) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        onCounterCommit(id);
+      }
+    }
+
     function onCounterCommit(id) {
       const item = ENTRY_BY_ID[id];
       if (!item) return;
+      const activeOpt = resolveActiveOption(item);
+      if (!activeOpt) return;
 
       const el = document.getElementById("inp-" + id);
       const raw = el ? el.value : (draftQty[id] ?? "");
       const cleaned = String(raw).replace(/[^\d]/g, "");
       const num = cleaned ? parseInt(cleaned, 10) : 0;
-      const activeOpt = resolveActiveOption(item);
 
       if (!num || num <= 0) {
         delete draftQty[id];
-        if (activeOpt && added[`${item.id}::${activeOpt.key}`]) {
+        if (added[`${item.id}::${activeOpt.key}`]) {
           removeCartKey(`${item.id}::${activeOpt.key}`);
-        } else if (getTotalQtyForId(id) > 0) {
-          removeIdFromReceipt(id);
         } else {
           syncCounterInput(id);
         }
         return;
       }
 
-      const opts = getAvailableOptions(item);
-      if (!opts.length) {
-        showToast("Unavailable", true);
-        return;
-      }
-
-      if (!activeOpt) {
-        openPickModal(item, num, opts);
-        return;
-      }
-
-      setItemQuantity(item, num, activeOpt);
+      entryForms[item.id] = activeOpt.key;
+      setItemQuantity(item, num, activeOpt, true);
     }
 
     function removeCartKey(cartKey) {
@@ -1487,25 +1642,10 @@
       delete added[cartKey];
       delete draftQty[existing.id];
       saveState();
-      syncCounterInput(existing.id);
       updateHeaderBadge();
+      renderSearchResults();
       renderPopup();
       showToast("Removed");
-    }
-
-    function removeIdFromReceipt(id) {
-      let removedAny = false;
-      for (const k of Object.keys(added)) {
-        if (added[k].id === id) {
-          delete added[k];
-          removedAny = true;
-        }
-      }
-      saveState();
-      syncCounterInput(id);
-      updateHeaderBadge();
-      renderPopup();
-      if (removedAny) showToast("Removed");
     }
 
     function adjustReceiptQty(cartKey, delta) {
@@ -1524,86 +1664,33 @@
       renderPopup();
     }
 
-    function openPickModal(item, qty, opts) {
-      pendingPick = { id: item.id, qty };
-      document.getElementById("pickTitle").textContent = item.name;
-      document.getElementById("pickReason").textContent = `Please pick an option to add ${qty}x ${item.name}.`;
-
-      const bulkArea = document.getElementById("pickBulkArea");
-      const singleEditorArea = document.getElementById("pickSingleEditorArea");
-
-      if (item.tab === "item" || item.tab === "wood") {
-        const choices = getTabOptionChoices(item.tab);
-        const curSecForm = sectionForms[secKey(item.tab, item.section)] || "";
-        const curAllForm = allTabForms[item.tab] || "";
-        const allLabel = item.tab === "wood" ? "All wood:" : "All Item:";
-
-        const categoryRowHtml = item.tab === "item" ? `
-          <div class="popup-bulk-row">
-            <span>All in ${esc(item.section)}:</span>
-            <select class="sec-bulk-select" onchange="onPopupSelect('${item.tab}', '${esc(item.section)}', this.value, false)">
-              <option value="" ${curSecForm === "" ? "selected" : ""}>None</option>
-              ${choices.map(c => `<option value="${c.key}" ${curSecForm === c.key ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
-            </select>
-          </div>
-        ` : "";
-
-        bulkArea.innerHTML = `
-          <div class="popup-bulk-box">
-            ${categoryRowHtml}
-            <div class="popup-bulk-row">
-              <span>${allLabel}</span>
-              <select class="sec-bulk-select" onchange="onPopupSelect('${item.tab}', '${esc(item.section)}', this.value, true)">
-                <option value="" ${curAllForm === "" ? "selected" : ""}>None</option>
-                ${choices.map(c => `<option value="${c.key}" ${curAllForm === c.key ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
-              </select>
-            </div>
-          </div>
-        `;
-
-        const curEntryForm = entryForms[item.id] || "";
-        singleEditorArea.innerHTML = `
-          <div class="popup-single-editor">
-            <div class="popup-bulk-row">
-              <span>${esc(item.name)}:</span>
-              <select class="single-form-select" onchange="setSingleEntryForm('${item.id}', this.value, true)">
-                <option value="" ${curEntryForm === "" ? "selected" : ""}>None</option>
-                ${opts.map(o => `<option value="${o.key}" ${curEntryForm === o.key ? "selected" : ""}>${esc(o.label)} : ${fmt(o.price)}</option>`).join("")}
-              </select>
-            </div>
-            <div style="font-size:0.84rem;color:var(--sub);">Changes only ${esc(item.name)}.</div>
-          </div>
-        `;
-      } else {
-        bulkArea.innerHTML = "";
-        singleEditorArea.innerHTML = "";
-      }
-
-      document.getElementById("pickModal").classList.add("open");
-    }
-
-    function onPopupSelect(targetTab, sectionName, formKey, isAllTab) {
-      if (isAllTab) applyAllTabForm(targetTab, formKey);
-      else applySectionForm(targetTab, sectionName, formKey);
-
-      if (!pendingPick || !formKey) return;
-      const item = ENTRY_BY_ID[pendingPick.id];
-      const qty = pendingPick.qty;
-      closePickModal();
+    function swapReceiptOption(oldCartKey, newOptKey) {
+      const entry = added[oldCartKey];
+      if (!entry) return;
+      const item = ENTRY_BY_ID[entry.id];
       if (!item) return;
+      const newOpt = getAvailableOptions(item).find(o => o.key === newOptKey);
+      if (!newOpt || newOpt.key === entry.optionKey) return;
 
-      const opt = getAvailableOptions(item).find(o => o.key === formKey);
-      if (opt) {
-        setItemQuantity(item, qty, opt);
-      } else {
-        showToast(`${item.name} cannot use that option`, true);
-        openPickModal(item, qty, getAvailableOptions(item));
-      }
-    }
-
-    function closePickModal() {
-      pendingPick = null;
-      document.getElementById("pickModal").classList.remove("open");
+      delete added[oldCartKey];
+      const newCartKey = `${item.id}::${newOpt.key}`;
+      const existingNew = added[newCartKey];
+      added[newCartKey] = {
+        id: item.id,
+        name: item.name,
+        tab: item.tab,
+        optionKey: newOpt.key,
+        optionLabel: newOpt.label,
+        tag: newOpt.tag,
+        unitPrice: newOpt.price,
+        qty: (existingNew ? existingNew.qty : 0) + entry.qty
+      };
+      entryForms[item.id] = newOpt.key;
+      saveState();
+      updateHeaderBadge();
+      renderSearchResults();
+      renderPopup();
+      showToast(`Switched to ${newOpt.label}`);
     }
 
     function setItemQuantity(item, qty, opt, syncInput = true) {
@@ -1627,11 +1714,9 @@
       }
 
       saveState();
-
       if (syncInput) {
         syncCounterInput(item.id);
       }
-
       updateHeaderBadge();
       renderPopup();
       showToast(qty > 0 ? `${qty}x ${opt.label} added` : "Removed");
@@ -1642,11 +1727,10 @@
       delete added[cartKey];
       if (removedEntry) {
         delete draftQty[removedEntry.id];
-        syncCounterInput(removedEntry.id);
       }
       saveState();
       updateHeaderBadge();
-      renderMain();
+      renderSearchResults();
       renderPopup();
     }
 
@@ -1656,7 +1740,7 @@
       saveState();
       syncAllVisibleCounters();
       updateHeaderBadge();
-      renderMain();
+      renderSearchResults();
       renderPopup();
       showToast("Receipt cleared");
     }
@@ -1669,12 +1753,39 @@
       return total;
     }
 
+    function getReceiptItemCount() {
+      let sum = 0;
+      for (const entry of Object.values(added)) {
+        sum += entry.qty;
+      }
+      return sum;
+    }
+
     function updateHeaderBadge() {
-      const count = Object.keys(added).length;
+      const lineCount = Object.keys(added).length;
+      const itemCount = getReceiptItemCount();
       const total = getReceiptTotal();
-      document.getElementById("headerAddBtn").textContent = count > 0
-        ? `Receipt (${count}) • ${fmt(total)}`
+
+      document.getElementById("headerAddBtn").textContent = lineCount > 0
+        ? `Receipt (${lineCount}) • ${fmt(total)}`
         : "Receipt (0)";
+
+      const sticky = document.getElementById("stickyBar");
+      if (lineCount > 0) {
+        sticky.classList.add("visible");
+        document.getElementById("stickyCount").textContent = `${itemCount} ${itemCount === 1 ? "unit" : "units"} (${lineCount} ${lineCount === 1 ? "line" : "lines"})`;
+        document.getElementById("stickyTotal").textContent = fmt(total);
+      } else {
+        sticky.classList.remove("visible");
+      }
+    }
+
+    function openGuideModal() {
+      document.getElementById("guideModal").classList.add("open");
+    }
+
+    function closeGuideModal() {
+      document.getElementById("guideModal").classList.remove("open");
     }
 
     function openPopup() {
@@ -1703,18 +1814,26 @@
     function renderEntryCard(item) {
       const displayQty = getDisplayQtyForId(item.id);
       const opts = getAvailableOptions(item);
-      const singleOpt = getSingleOption(item);
-      const activeFormKey = singleOpt ? singleOpt.key : (entryForms[item.id] || "");
-      const activeOpt = singleOpt || opts.find(o => o.key === activeFormKey) || null;
+      const activeOpt = resolveActiveOption(item);
       const cardMeta = getCardMeta(item);
       const woodTagHtml = getWoodTagHtml(item);
+      const cartEntries = getCartEntriesForId(item.id);
 
-      const optionControlsHtml = (item.tab === "item" || item.tab === "wood") && opts.length > 1 ? `
-        <div class="card-opt-row">
-          <select class="single-form-select" onchange="setSingleEntryForm('${item.id}', this.value)">
-            <option value="" ${activeFormKey === "" ? "selected" : ""}>None</option>
-            ${opts.map(o => `<option value="${o.key}" ${activeFormKey === o.key ? "selected" : ""}>${esc(o.label)}</option>`).join("")}
-          </select>
+      const cartBadgeHtml = cartEntries.length > 0 ? `
+        <div class="cart-summary-badge">
+          In receipt: ${cartEntries.map(e => item.tab === "service" ? `${e.qty}x` : `${e.qty}x ${esc(e.optionLabel)}`).join(", ")}
+        </div>
+      ` : "";
+
+      const pillsHtml = (item.tab === "item" || item.tab === "wood") && opts.length > 1 ? `
+        <div class="pill-row">
+          ${opts.map(o => `
+            <button
+              type="button"
+              class="opt-pill ${activeOpt && activeOpt.key === o.key ? "active" : ""}"
+              onclick="selectPill('${item.id}', '${o.key}')"
+            >${esc(o.label)}</button>
+          `).join("")}
         </div>
       ` : "";
 
@@ -1725,15 +1844,21 @@
               <div class="${cardMeta.titleCls}"${cardMeta.titleStyle}>${esc(item.name)}</div>
               ${woodTagHtml}
             </div>
-            <div class="price-stack" style="margin-top:8px;">
+            ${cartBadgeHtml}
+            <div class="price-stack">
               ${renderSelectedPriceBox(item, activeOpt)}
               <div class="card-prices">${formatItemPriceLine(item)}</div>
             </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px;">
-            ${optionControlsHtml}
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${pillsHtml}
             <div class="entry-box">
-              <button type="button" class="step-btn plus-btn" onclick="addEntryQty('${item.id}')">+</button>
+              <button
+                type="button"
+                class="step-btn plus-btn"
+                onpointerdown="startHold('${item.id}', 1)"
+                onclick="stopHold();addEntryQty('${item.id}')"
+              >+</button>
               <input
                 id="inp-${item.id}"
                 class="count-input"
@@ -1743,9 +1868,15 @@
                 value="${esc(displayQty)}"
                 onfocus="onCounterFocus('${item.id}', this)"
                 oninput="onCounterTyped('${item.id}', this.value)"
+                onkeydown="onCounterKeydown(event, '${item.id}')"
                 onchange="onCounterCommit('${item.id}')"
               />
-              <button type="button" class="step-btn minus-btn" onclick="minusEntryQty('${item.id}')">−</button>
+              <button
+                type="button"
+                class="step-btn minus-btn"
+                onpointerdown="startHold('${item.id}', -1)"
+                onclick="stopHold();minusEntryQty('${item.id}')"
+              >−</button>
             </div>
           </div>
         </div>
@@ -1753,12 +1884,14 @@
     }
 
     function renderSearchResults() {
+      updateGlobalSearchBadges();
       const resultsEl = document.getElementById("searchResults");
       if (!resultsEl) return;
 
       const list = DEFAULT_ENTRIES.filter(e => e.tab === tab);
       const filtered = list.filter(e =>
         (secFilter === "ALL" || e.section === secFilter) &&
+        (!onlyInCart || getTotalQtyForId(e.id) > 0) &&
         matchesSearchQuery(e, q)
       );
       const activeSecs = [...new Set(filtered.map(e => e.section))];
@@ -1771,14 +1904,18 @@
       }
 
       resultsEl.innerHTML = activeSecs.map(s => {
+        const cleanSec = cleanCategoryLabel(s);
         const curSecForm = sectionForms[secKey(tab, s)] || "";
         const bulkControl = hasOptionSelector ? `
           <div class="sec-bulk-wrap">
-            <span>All in ${esc(s)}:</span>
-            <select class="sec-bulk-select" onchange="applySectionForm('${tab}', '${esc(s)}', this.value)">
-              <option value="" ${curSecForm === "" ? "selected" : ""}>None</option>
-              ${tabChoices.map(c => `<option value="${c.key}" ${curSecForm === c.key ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
-            </select>
+            <span>${esc(cleanSec)}:</span>
+            ${tabChoices.map(c => `
+              <button
+                type="button"
+                class="seg-btn ${curSecForm === c.key ? "active" : ""}"
+                onclick="applySectionForm('${tab}', '${esc(s)}', '${curSecForm === c.key ? "" : c.key}')"
+              >${esc(c.label)}</button>
+            `).join("")}
           </div>
         ` : "";
 
@@ -1793,7 +1930,7 @@
             seenGroups.add(e.group);
             subGroups.push({
               groupKey: e.group,
-              label: e.groupLabel || `< ${e.group.toUpperCase()} >`,
+              label: cleanCategoryLabel(e.groupLabel || e.group.toUpperCase()),
               items: []
             });
           }
@@ -1803,7 +1940,7 @@
         const mainBoxHtml = mainItems.length ? `
           <div class="sec">
             <div class="sec-head">
-              <span>${esc(s)}</span>
+              <span>${esc(cleanSec)}</span>
               ${bulkControl}
             </div>
             <div class="store-grid">
@@ -1847,102 +1984,60 @@
       renderSearchResults();
     }
 
+    function toggleInReceiptFilter() {
+      onlyInCart = !onlyInCart;
+      renderMain();
+    }
+
+    function selectCategoryChip(cat) {
+      secFilter = cat;
+      renderMain();
+    }
+
     function renderMain() {
       const main = document.getElementById("main");
-      if (tab === "welcome") {
-        main.innerHTML = `
-          <div class="sec">
-            <div class="sec-head">Sarm's Storefront Calculator</div>
-            <div class="welcome-grid">
-              <button type="button" class="welcome-go-btn" onclick="setTab('wood')">
-                <div>
-                  <div class="card-title">Wood</div>
-                  <div class="card-prices" style="margin-top:6px;border-top:none;padding-top:0;justify-content:flex-start;"><span class="nowrap-opt">1x1cut TL</span><span class="nowrap-opt">•</span><span class="nowrap-opt">Uncut TL</span></div>
-                </div>
-                <span style="color:var(--blue);font-weight:800;">Go →</span>
-              </button>
-              <button type="button" class="welcome-go-btn" onclick="setTab('item')">
-                <div>
-                  <div class="card-title">Item</div>
-                  <div class="card-prices" style="margin-top:6px;border-top:none;padding-top:0;justify-content:flex-start;"><span class="nowrap-opt">Gift</span><span class="nowrap-opt">|</span><span class="nowrap-opt">Box</span><span class="nowrap-opt">|</span><span class="nowrap-opt">Loose</span></div>
-                </div>
-                <span style="color:var(--blue);font-weight:800;">Go →</span>
-              </button>
-              <button type="button" class="welcome-go-btn" onclick="setTab('service')">
-                <div>
-                  <div class="card-title">Service</div>
-                  <div class="card-prices" style="margin-top:6px;border-top:none;padding-top:0;justify-content:flex-start;"><span class="nowrap-opt">Price : <span class="price-val">Fixed</span></span></div>
-                </div>
-                <span style="color:var(--blue);font-weight:800;">Go →</span>
-              </button>
-            </div>
-            <div class="welcome-guide">
-              <div class="guide-card" style="border-left-color:#34c77b;">
-                <div class="guide-title">What is TL?</div>
-                <p class="guide-text">TL is a shortened name for <strong>Truckload</strong> and if you've seen a TL for <strong>1x1cut</strong> wood you cant be expecting an overflowing wood within the truckbed, TL means count is uncertain sometimes full, sometimes half 😶‍🌫️.</p>
-              </div>
-              <div class="guide-card" style="border-left-color:#3b82f6;">
-                <div class="guide-title">Calculator Guide</div>
-                <ol class="guide-list">
-                  <li>On top of this as you can see there is <strong>3 selection</strong> you can go to.</li>
-                  <li>If you pick <strong>wood</strong> you must select a cut first before you can add some quantity (quantity control is easy to figure how it functions so figure it out yourself) but maybe you dumb (this is a joke dont mind it). In Qty Control there is <strong>PlusSign</strong> and <strong>MinusSign</strong> and within the center of that is a editable qty number you can just use your keyboard to type how many or something you want and just press <strong>ENTER</strong> or the <strong>PlusSign</strong>.</li>
-                  <li>If you pick <strong>item</strong> just like the wood for the qty control and there is just 1 different about it and its selection is not base on cuts and it is <strong>Gift</strong>, <strong>Box</strong> or <strong>Loose</strong> so you just pick 1 before you can add it to the reciept.</li>
-                  <li>And the last one is <strong>Services</strong> this shit is easy as slicing a cake. For example: you want 20 container for all the woodtypes so add a qty of 20 for the build a wood container and thats it no hassle for me whehe.</li>
-                </ol>
-              </div>
-              <div class="guide-card" style="border-left-color:#f5b841;">
-                <div class="guide-title">Why's the Uncut wood prices higher than the 1x1cut?</div>
-                <p class="guide-text">You can just try it yourself if your truly curious.</p>
-                <p class="guide-text"><strong>Here's how to get or make uncut wood:</strong> go cut some tree and get the largest piece of logs/wood even if its longer than the truckbed, and dont get the other small pieces of wood and just find another tree that you want and get the biggest again and again until u get 18planks also no cut, and finally fit all the 18planks in a truck.</p>
-              </div>
-              <div class="guide-card" style="border-left-color:#cf66ff;">
-                <div class="guide-title">What is the difference between Tree,Logs,Planks?</div>
-                <p class="guide-text"><strong>Tree :</strong> tree is a tree if you cut down a tree that will not be a tree</p>
-                <p class="guide-text"><strong>Logs :</strong> logs is when you cut the tree thats called Log but if you cut it into 2 or more its called Logs with an S.</p>
-                <p class="guide-text"><strong>Plank :</strong> plank is when you put the logs inside the sawmill and longer name of it is Processed wood.</p>
-                <p class="guide-text"><strong>adds-on:</strong> <strong>WOOD</strong> is the best to call it if your selling or buying. not Tree,Logs or even Planks↓</p>
-                <ul class="guide-examples">
-                  <li>ex. if you use the 3names of the wood: <strong>Can i buy some palmtree 1x1cut?.</strong></li>
-                  <li>or: <strong>im selling phantom logs for only whatnot.</strong></li>
-                  <li>or: <strong>im looking for zombieplanks 1x1cut.</strong></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        `;
-        return;
-      }
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
 
       const list = DEFAULT_ENTRIES.filter(e => e.tab === tab);
       const secs = [...new Set(list.map(e => e.section))];
       const hasOptionSelector = tab === "item" || tab === "wood";
       const tabChoices = getTabOptionChoices(tab);
       const curAllForm = allTabForms[tab] || "";
-      const isItemTab = tab === "item";
-      const allPrefix = tab === "wood" ? "All Wood" : "All Item";
+      const noun = tab === "wood" ? "All Wood" : "All Items";
 
-      const allTabControl = hasOptionSelector ? `
-        <select class="form-select" title="${allPrefix}" onchange="applyAllTabForm('${tab}', this.value)">
-          <option value="" ${curAllForm === "" ? "selected" : ""}>${allPrefix}:${isItemTab ? "NONE" : " None"}</option>
-          ${tabChoices.map(c => `<option value="${c.key}" ${curAllForm === c.key ? "selected" : ""}>${allPrefix}:${isItemTab ? "" : " "}${esc(c.label)}</option>`).join("")}
-        </select>
+      const allTabStrip = hasOptionSelector ? `
+        <div class="seg-group">
+          <span class="seg-label">${noun}:</span>
+          ${tabChoices.map(c => `
+            <button
+              type="button"
+              class="seg-btn ${curAllForm === c.key ? "active" : ""}"
+              onclick="applyAllTabForm('${tab}', '${curAllForm === c.key ? "" : c.key}')"
+            >${esc(c.label)}</button>
+          `).join("")}
+        </div>
       ` : "";
 
-      const categoryControl = tab === "wood" ? "" : `
-        <select class="cat-select" onchange="secFilter=this.value;renderSearchResults()">
-          <option value="ALL">Categories</option>
-          ${secs.map(s => `<option value="${esc(s)}" ${secFilter === s ? "selected" : ""}>${esc(s)}</option>`).join("")}
-        </select>
-      `;
+      const chipsHtml = secs.length > 1 ? `
+        <div class="chip-row">
+          <button type="button" class="cat-chip ${secFilter === "ALL" ? "active" : ""}" onclick="selectCategoryChip('ALL')">All</button>
+          ${secs.map(s => `
+            <button type="button" class="cat-chip ${secFilter === s ? "active" : ""}" onclick="selectCategoryChip('${esc(s)}')">${esc(cleanCategoryLabel(s))}</button>
+          `).join("")}
+        </div>
+      ` : "";
 
       main.innerHTML = `
-        <div class="bar">
-          <div class="search-wrap">
-            <input id="searchInput" type="text" placeholder="Search..." value="${esc(q)}" oninput="onSearchInput(this)" />
-            <button type="button" id="searchClearBtn" class="search-clear ${q.length > 0 ? "visible" : ""}" aria-label="Clear search" onclick="clearSearch()">✕</button>
+        <div class="controls-panel">
+          <div class="bar">
+            <div class="search-wrap">
+              <input id="searchInput" type="text" placeholder="Search starting letter..." value="${esc(q)}" oninput="onSearchInput(this)" />
+              <button type="button" id="searchClearBtn" class="search-clear ${q.length > 0 ? "visible" : ""}" aria-label="Clear search" onclick="clearSearch()">✕</button>
+            </div>
+            <button type="button" class="seg-btn cart-filter ${onlyInCart ? "active" : ""}" onclick="toggleInReceiptFilter()">In Receipt Only</button>
           </div>
-          ${allTabControl}
-          ${categoryControl}
+          ${allTabStrip ? `<div class="bulk-strip">${allTabStrip}</div>` : ""}
+          ${chipsHtml}
         </div>
         <div id="searchResults"></div>
       `;
@@ -1956,17 +2051,25 @@
       let total = 0;
 
       if (!items.length) {
-        box.innerHTML = `<div style="font-size:1rem;color:var(--sub);">No items yet.</div>`;
+        box.innerHTML = `<div style="font-size:1rem;color:var(--sub);">No items yet. Select an option and tap + to add.</div>`;
       } else {
         box.innerHTML = items.map(([cartKey, entry]) => {
           const line = entry.unitPrice * entry.qty;
           total += line;
-          const optTag = entry.tab === "service" ? "" : ` (${entry.optionLabel})`;
+          const item = ENTRY_BY_ID[entry.id];
+          const opts = getAvailableOptions(item);
+          const swapSelectHtml = (entry.tab === "item" || entry.tab === "wood") && opts.length > 1 ? `
+            <select class="receipt-opt-select" onchange="swapReceiptOption('${esc(cartKey)}', this.value)">
+              ${opts.map(o => `<option value="${o.key}" ${o.key === entry.optionKey ? "selected" : ""}>${esc(o.label)} (${fmt(o.price)})</option>`).join("")}
+            </select>
+          ` : `<span style="color:var(--sub);font-size:0.84rem;">${entry.tab === "service" ? "Service" : esc(entry.optionLabel)}</span>`;
+
           return `
             <div class="added-item">
-              <div style="min-width:0;">
-                <strong>${entry.qty}x ${esc(entry.name.toLowerCase())}</strong><span style="color:var(--sub);">${esc(optTag)}</span>
-                <div style="color:var(--green);font-weight:700;font-size:0.96rem;">${fmt(line)}</div>
+              <div style="min-width:0;flex:1 1 160px;">
+                <strong>${entry.qty}x ${esc(entry.name.toLowerCase())}</strong>
+                <div style="color:var(--green);font-weight:700;font-size:0.95rem;">${fmt(line)}</div>
+                ${swapSelectHtml}
               </div>
               <div class="receipt-controls">
                 <button type="button" class="mini-step-btn" onclick="adjustReceiptQty('${esc(cartKey)}', -1)">−</button>
@@ -2023,7 +2126,7 @@
       } else {
         fallbackCopyText(output);
       }
-      showToast("Copied to clipboard");
+      showToast("Discord receipt copied");
     }
 
     function showToast(msg, isWarn = false) {
@@ -2043,7 +2146,7 @@
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
-        closePickModal();
+        closeGuideModal();
         closePopup();
       }
     });
