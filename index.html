@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lt2 calculator</title>
+  <title>LT2 Calculator</title>
   <style>
     :root {
       --bg: #000000;
@@ -108,7 +108,7 @@
       padding: 6px 11px;
       min-height: 36px;
       font: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -122,7 +122,7 @@
       .brand-mark { width: 16px; height: 16px; }
       .tabs { gap: 4px; }
       .tab { padding: 5px 8px; min-height: 34px; font-size: 0.82rem; }
-      .header-add-btn { padding: 5px 9px; min-height: 34px; font-size: 0.84rem; }
+      .header-add-btn { padding: 5px 9px; min-height: 34px; font-size: 0.82rem; }
     }
 
     main {
@@ -151,14 +151,38 @@
       border-radius: 8px;
     }
 
-    .bar input {
+    .search-wrap {
+      position: relative;
       flex: 1 1 180px;
       min-width: 120px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-wrap input {
+      width: 100%;
       min-height: 40px;
-      padding: 6px 12px;
+      padding: 6px 34px 6px 12px;
       font-size: 0.95rem;
       background: var(--bg);
     }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--sub);
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.visible { display: inline-flex; }
 
     .bar select {
       min-height: 40px;
@@ -170,7 +194,8 @@
     @media (max-width: 520px) {
       main { padding: 0 10px; }
       .bar { gap: 6px; padding: 8px; }
-      .bar input { flex: 1 1 100%; min-height: 38px; font-size: 0.9rem; }
+      .search-wrap { flex: 1 1 100%; }
+      .search-wrap input { min-height: 38px; font-size: 0.9rem; }
       .bar select { flex: 1 1 auto; min-height: 38px; font-size: 0.8rem; }
     }
 
@@ -238,11 +263,16 @@
       justify-content: space-between;
       gap: 10px;
       min-width: 0;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .store-card:hover {
       border-color: rgba(59, 130, 246, 0.55);
+    }
+
+    .store-card.in-cart {
+      border-color: rgba(52, 199, 123, 0.65);
+      box-shadow: inset 0 0 0 1px rgba(52, 199, 123, 0.2);
     }
 
     .store-card.wood-card {
@@ -303,7 +333,6 @@
       border-color: rgba(217, 70, 239, 0.38);
     }
 
-    /* Selected Price (top, centered, much bigger) & Pricelist (bottom, centered, smaller, single row) */
     .price-stack {
       display: flex;
       flex-direction: column;
@@ -602,12 +631,30 @@
       font-size: 0.98rem;
     }
 
+    .receipt-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-step-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .rm-btn {
-      min-height: 36px;
-      padding: 6px 12px;
+      min-height: 32px;
+      padding: 4px 10px;
       color: var(--red);
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 700;
     }
 
@@ -615,6 +662,9 @@
       font-size: 1.5rem;
       font-weight: 800;
       color: var(--green);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
     }
 
     .modal-actions {
@@ -674,7 +724,7 @@
         <button class="tab" data-tab="service" onclick="setTab('service')">Service</button>
       </nav>
     </div>
-    <button class="header-add-btn" id="headerAddBtn" onclick="openPopup()">Add (0)</button>
+    <button class="header-add-btn" id="headerAddBtn" onclick="openPopup()">Receipt (0)</button>
   </header>
 
   <main id="main"></main>
@@ -698,9 +748,12 @@
         <button style="min-height:40px;padding:6px 12px;cursor:pointer;" onclick="closePopup()">✕</button>
       </div>
       <div class="added-list" id="addedList"></div>
-      <div class="total-line" id="popupTotal">$0</div>
+      <div class="total-line">
+        <span style="font-size:0.95rem;color:var(--sub);">Total</span>
+        <span id="popupTotal">$0</span>
+      </div>
       <div class="modal-actions">
-        <button class="copy-btn" onclick="copyDiscord()">Copy</button>
+        <button class="copy-btn" onclick="copyDiscord()">Copy Discord</button>
         <button style="color:var(--red);" onclick="clearAll()">Clear</button>
       </div>
     </div>
@@ -710,6 +763,8 @@
 
   <script>
     // ==================== EDITABLE DATA (COLORS, ALIASES & PRICES) ====================
+    const STORAGE_KEY = "lt2_calc_state_v2";
+
     const SEARCH_ALIASES = {
       glorbitems: [
         "i-glorb-axe",
@@ -986,6 +1041,24 @@
     let q = "";
     let secFilter = "ALL";
 
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ added, sectionForms, allTabForms, entryForms }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.added && typeof parsed.added === "object") added = parsed.added;
+        if (parsed.sectionForms && typeof parsed.sectionForms === "object") sectionForms = parsed.sectionForms;
+        if (parsed.allTabForms && typeof parsed.allTabForms === "object") allTabForms = parsed.allTabForms;
+        if (parsed.entryForms && typeof parsed.entryForms === "object") entryForms = parsed.entryForms;
+      } catch (_) {}
+    }
+
     function trimTrailingZeros(str) {
       return str.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
     }
@@ -1109,38 +1182,6 @@
       return `${targetTab}:${sectionName}`;
     }
 
-    function syncExistingAddedOptionForId(item, newFormKey) {
-      const existingEntries = Object.entries(added).filter(([, v]) => v.id === item.id);
-      if (!existingEntries.length) return;
-
-      const totalQty = existingEntries.reduce((sum, [, v]) => sum + v.qty, 0);
-      for (const [k] of existingEntries) delete added[k];
-
-      if (!newFormKey) {
-        delete draftQty[item.id];
-        syncCounterInput(item.id);
-        updateHeaderBadge();
-        renderPopup();
-        return;
-      }
-
-      const opt = getAvailableOptions(item).find(o => o.key === newFormKey);
-      if (opt && totalQty > 0) {
-        added[`${item.id}::${opt.key}`] = {
-          id: item.id,
-          name: item.name,
-          tab: item.tab,
-          optionKey: opt.key,
-          optionLabel: opt.label,
-          tag: opt.tag,
-          unitPrice: opt.price,
-          qty: totalQty
-        };
-        updateHeaderBadge();
-        renderPopup();
-      }
-    }
-
     function setSectionState(targetTab, sectionName, formKey) {
       const cleanForm = formKey || "";
       sectionForms[secKey(targetTab, sectionName)] = cleanForm;
@@ -1156,13 +1197,11 @@
         }
         if (!cleanForm) {
           entryForms[item.id] = "";
-          syncExistingAddedOptionForId(item, "");
           continue;
         }
         const avail = getAvailableOptions(item);
         if (avail.some(o => o.key === cleanForm)) {
           entryForms[item.id] = cleanForm;
-          syncExistingAddedOptionForId(item, cleanForm);
           appliedCount++;
         } else if (!avail.some(o => o.key === entryForms[item.id])) {
           entryForms[item.id] = "";
@@ -1174,6 +1213,7 @@
     function applySectionForm(targetTab, sectionName, formKey) {
       const cleanForm = formKey || "";
       const appliedCount = setSectionState(targetTab, sectionName, cleanForm);
+      saveState();
       renderMain();
 
       if (!cleanForm) {
@@ -1192,6 +1232,7 @@
       for (const sec of tabSections) {
         setSectionState(targetTab, sec, cleanForm);
       }
+      saveState();
       renderMain();
 
       const noun = targetTab === "wood" ? "All wood" : "All items";
@@ -1215,7 +1256,8 @@
       }
 
       entryForms[item.id] = cleanForm;
-      syncExistingAddedOptionForId(item, cleanForm);
+      delete draftQty[item.id];
+      saveState();
 
       if (addIfPending && pendingPick && pendingPick.id === item.id && cleanForm) {
         const qty = pendingPick.qty;
@@ -1271,6 +1313,19 @@
       `;
     }
 
+    function getQtyForActiveOption(item) {
+      const activeOpt = resolveActiveOption(item);
+      if (activeOpt) {
+        const exact = added[`${item.id}::${activeOpt.key}`];
+        return exact ? exact.qty : 0;
+      }
+      let sum = 0;
+      for (const entry of Object.values(added)) {
+        if (entry.id === item.id) sum += entry.qty;
+      }
+      return sum;
+    }
+
     function getTotalQtyForId(id) {
       let sum = 0;
       for (const entry of Object.values(added)) {
@@ -1284,15 +1339,21 @@
         const n = parseInt(String(draftQty[id]).replace(/[^\d]/g, ""), 10);
         if (!Number.isNaN(n) && n > 0) return String(n);
       }
-      const cartQty = getTotalQtyForId(id);
+      const item = ENTRY_BY_ID[id];
+      const cartQty = item ? getQtyForActiveOption(item) : getTotalQtyForId(id);
       return cartQty > 0 ? String(cartQty) : "";
     }
 
     function syncCounterInput(id) {
       const el = document.getElementById("inp-" + id);
-      if (!el) return;
-      const nextVal = getDisplayQtyForId(id);
-      if (el.value !== nextVal) el.value = nextVal;
+      if (el) {
+        const nextVal = getDisplayQtyForId(id);
+        if (el.value !== nextVal) el.value = nextVal;
+      }
+      const cardEl = document.getElementById("card-" + id);
+      if (cardEl) {
+        cardEl.classList.toggle("in-cart", getTotalQtyForId(id) > 0);
+      }
     }
 
     function syncAllVisibleCounters() {
@@ -1326,7 +1387,7 @@
       const raw = el ? el.value : (draftQty[id] ?? "");
       const cleaned = String(raw).replace(/[^\d]/g, "");
       const typedQty = cleaned === "" ? 0 : parseInt(cleaned, 10);
-      const currentQty = getTotalQtyForId(id);
+      const currentQty = getQtyForActiveOption(item);
 
       let targetQty = typedQty;
       if (typedQty === currentQty || (cleaned === "" && currentQty > 0)) {
@@ -1347,18 +1408,24 @@
       const item = ENTRY_BY_ID[id];
       if (!item) return;
 
-      const currentQty = getTotalQtyForId(id);
+      const activeOpt = resolveActiveOption(item);
+      const currentQty = getQtyForActiveOption(item);
+
       if (currentQty <= 1) {
         delete draftQty[id];
-        removeIdFromReceipt(id);
+        if (activeOpt) {
+          removeCartKey(`${item.id}::${activeOpt.key}`);
+        } else {
+          removeIdFromReceipt(id);
+        }
         return;
       }
 
       const nextQty = currentQty - 1;
-      const activeOpt = resolveActiveOption(item) || getAvailableOptions(item)[0];
-      if (activeOpt) {
+      const targetOpt = activeOpt || getAvailableOptions(item)[0];
+      if (targetOpt) {
         delete draftQty[id];
-        setItemQuantity(item, nextQty, activeOpt);
+        setItemQuantity(item, nextQty, targetOpt);
       }
     }
 
@@ -1386,10 +1453,13 @@
       const raw = el ? el.value : (draftQty[id] ?? "");
       const cleaned = String(raw).replace(/[^\d]/g, "");
       const num = cleaned ? parseInt(cleaned, 10) : 0;
+      const activeOpt = resolveActiveOption(item);
 
       if (!num || num <= 0) {
         delete draftQty[id];
-        if (getTotalQtyForId(id) > 0) {
+        if (activeOpt && added[`${item.id}::${activeOpt.key}`]) {
+          removeCartKey(`${item.id}::${activeOpt.key}`);
+        } else if (getTotalQtyForId(id) > 0) {
           removeIdFromReceipt(id);
         } else {
           syncCounterInput(id);
@@ -1403,13 +1473,24 @@
         return;
       }
 
-      const activeOpt = resolveActiveOption(item);
       if (!activeOpt) {
         openPickModal(item, num, opts);
         return;
       }
 
       setItemQuantity(item, num, activeOpt);
+    }
+
+    function removeCartKey(cartKey) {
+      const existing = added[cartKey];
+      if (!existing) return;
+      delete added[cartKey];
+      delete draftQty[existing.id];
+      saveState();
+      syncCounterInput(existing.id);
+      updateHeaderBadge();
+      renderPopup();
+      showToast("Removed");
     }
 
     function removeIdFromReceipt(id) {
@@ -1420,10 +1501,27 @@
           removedAny = true;
         }
       }
+      saveState();
       syncCounterInput(id);
       updateHeaderBadge();
       renderPopup();
       if (removedAny) showToast("Removed");
+    }
+
+    function adjustReceiptQty(cartKey, delta) {
+      const entry = added[cartKey];
+      if (!entry) return;
+      const nextQty = entry.qty + delta;
+      if (nextQty <= 0) {
+        removeAdded(cartKey);
+        return;
+      }
+      entry.qty = nextQty;
+      draftQty[entry.id] = String(nextQty);
+      saveState();
+      syncCounterInput(entry.id);
+      updateHeaderBadge();
+      renderPopup();
     }
 
     function openPickModal(item, qty, opts) {
@@ -1509,12 +1607,10 @@
     }
 
     function setItemQuantity(item, qty, opt, syncInput = true) {
-      for (const k of Object.keys(added)) {
-        if (added[k].id === item.id) delete added[k];
-      }
+      const cartKey = `${item.id}::${opt.key}`;
 
       if (qty > 0) {
-        added[`${item.id}::${opt.key}`] = {
+        added[cartKey] = {
           id: item.id,
           name: item.name,
           tab: item.tab,
@@ -1526,8 +1622,11 @@
         };
         draftQty[item.id] = String(qty);
       } else {
+        delete added[cartKey];
         delete draftQty[item.id];
       }
+
+      saveState();
 
       if (syncInput) {
         syncCounterInput(item.id);
@@ -1545,6 +1644,7 @@
         delete draftQty[removedEntry.id];
         syncCounterInput(removedEntry.id);
       }
+      saveState();
       updateHeaderBadge();
       renderMain();
       renderPopup();
@@ -1553,14 +1653,28 @@
     function clearAll() {
       added = {};
       draftQty = {};
+      saveState();
       syncAllVisibleCounters();
       updateHeaderBadge();
       renderMain();
       renderPopup();
+      showToast("Receipt cleared");
+    }
+
+    function getReceiptTotal() {
+      let total = 0;
+      for (const entry of Object.values(added)) {
+        total += entry.unitPrice * entry.qty;
+      }
+      return total;
     }
 
     function updateHeaderBadge() {
-      document.getElementById("headerAddBtn").textContent = `Add (${Object.keys(added).length})`;
+      const count = Object.keys(added).length;
+      const total = getReceiptTotal();
+      document.getElementById("headerAddBtn").textContent = count > 0
+        ? `Receipt (${count}) • ${fmt(total)}`
+        : "Receipt (0)";
     }
 
     function openPopup() {
@@ -1573,16 +1687,17 @@
     }
 
     function getCardMeta(item) {
+      const inCartCls = getTotalQtyForId(item.id) > 0 ? " in-cart" : "";
       if (item.tab === "wood" && WOOD_COLORS[item.id]) {
         const color = WOOD_COLORS[item.id];
         return {
-          cardCls: "store-card wood-card",
+          cardCls: `store-card wood-card${inCartCls}`,
           cardStyle: ` style="--wood-accent:${color};"`,
           titleCls: "card-title wood-raw",
           titleStyle: ` style="color:${color};"`
         };
       }
-      return { cardCls: "store-card", cardStyle: "", titleCls: "card-title", titleStyle: "" };
+      return { cardCls: `store-card${inCartCls}`, cardStyle: "", titleCls: "card-title", titleStyle: "" };
     }
 
     function renderEntryCard(item) {
@@ -1604,7 +1719,7 @@
       ` : "";
 
       return `
-        <div class="${cardMeta.cardCls}"${cardMeta.cardStyle}>
+        <div id="card-${item.id}" class="${cardMeta.cardCls}"${cardMeta.cardStyle}>
           <div>
             <div class="card-top">
               <div class="${cardMeta.titleCls}"${cardMeta.titleStyle}>${esc(item.name)}</div>
@@ -1715,6 +1830,20 @@
 
     function onSearchInput(el) {
       q = el.value;
+      const clearBtn = document.getElementById("searchClearBtn");
+      if (clearBtn) clearBtn.classList.toggle("visible", q.length > 0);
+      renderSearchResults();
+    }
+
+    function clearSearch() {
+      q = "";
+      const input = document.getElementById("searchInput");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      const clearBtn = document.getElementById("searchClearBtn");
+      if (clearBtn) clearBtn.classList.remove("visible");
       renderSearchResults();
     }
 
@@ -1808,7 +1937,10 @@
 
       main.innerHTML = `
         <div class="bar">
-          <input id="searchInput" type="text" placeholder="Search..." value="${esc(q)}" oninput="onSearchInput(this)" />
+          <div class="search-wrap">
+            <input id="searchInput" type="text" placeholder="Search..." value="${esc(q)}" oninput="onSearchInput(this)" />
+            <button type="button" id="searchClearBtn" class="search-clear ${q.length > 0 ? "visible" : ""}" aria-label="Clear search" onclick="clearSearch()">✕</button>
+          </div>
           ${allTabControl}
           ${categoryControl}
         </div>
@@ -1832,17 +1964,32 @@
           const optTag = entry.tab === "service" ? "" : ` (${entry.optionLabel})`;
           return `
             <div class="added-item">
-              <div>
+              <div style="min-width:0;">
                 <strong>${entry.qty}x ${esc(entry.name.toLowerCase())}</strong><span style="color:var(--sub);">${esc(optTag)}</span>
                 <div style="color:var(--green);font-weight:700;font-size:0.96rem;">${fmt(line)}</div>
               </div>
-              <button class="rm-btn" onclick="removeAdded('${esc(cartKey)}')">✕</button>
+              <div class="receipt-controls">
+                <button type="button" class="mini-step-btn" onclick="adjustReceiptQty('${esc(cartKey)}', -1)">−</button>
+                <button type="button" class="mini-step-btn" style="color:var(--green);" onclick="adjustReceiptQty('${esc(cartKey)}', 1)">+</button>
+                <button type="button" class="rm-btn" onclick="removeAdded('${esc(cartKey)}')">✕</button>
+              </div>
             </div>
           `;
         }).join("");
       }
 
       document.getElementById("popupTotal").textContent = fmt(total);
+    }
+
+    function fallbackCopyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
     }
 
     function copyDiscord() {
@@ -1870,8 +2017,13 @@
       }
       lines.push(`-# total: ${fmt(total)}`);
 
-      navigator.clipboard?.writeText(lines.join("\n"));
-      showToast("Copied");
+      const output = lines.join("\n");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(output).catch(() => fallbackCopyText(output));
+      } else {
+        fallbackCopyText(output);
+      }
+      showToast("Copied to clipboard");
     }
 
     function showToast(msg, isWarn = false) {
@@ -1889,6 +2041,15 @@
       }[c]));
     }
 
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closePickModal();
+        closePopup();
+      }
+    });
+
+    loadState();
+    updateHeaderBadge();
     renderMain();
     renderPopup();
   </script>
