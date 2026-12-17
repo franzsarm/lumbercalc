@@ -72,15 +72,15 @@
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .card {
-     display: flex;
-     flex-direction: column;
-     justify-content: space-between;
-     gap: 6px;
-     padding: 8px;
-     background: #0d1524;
-     border: 1px solid #1d2d4a;
-     border-radius: 8px;
-     text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px;
+      background: #0d1524;
+      border: 1px solid #1d2d4a;
+      border-radius: 8px;
+      text-align: center;
     }
     .card.in-cart { border-color: #22c55e; }
     .img-box {
@@ -95,7 +95,6 @@
       align-items: center;
       justify-content: center;
     }
-
     .img-box img {
       width: 100%;
       height: 100%;
@@ -179,7 +178,6 @@
       <button type="button" class="tab" data-tab="service">Service</button>
     </div>
     <div class="row">
-      <button type="button" id="guideBtn">Guide</button>
       <button type="button" class="green-btn" id="receiptBtn">Receipt (0)</button>
     </div>
   </header>
@@ -194,18 +192,6 @@
     <div class="row">
       <button type="button" id="stickyOpen">Receipt</button>
       <button type="button" class="green-btn" id="stickyCopy">Copy</button>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="guideModal">
-    <div class="modal">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Guide</strong>
-        <button type="button" id="closeGuide">✕</button>
-      </div>
-      <p style="margin:0;color:#cbd5e1;"><strong>TL:</strong> Truckload (uncertain count).</p>
-      <p style="margin:0;color:#cbd5e1;"><strong>Options:</strong> Pick 1x1cut TL / Uncut TL for wood or Gift / Box / Loose for items, then tap + or type a number and press Enter.</p>
-      <p style="margin:0;color:#cbd5e1;"><strong>Uncut vs 1x1cut:</strong> Uncut wood uses larger unsplit pieces fitted into a truck, costing more than 1x1cut.</p>
     </div>
   </div>
 
@@ -247,6 +233,24 @@
       "w-elm": "Image/elm.png","w-oak": "Image/oak.png",
 
       "i-fire-axe": { gift: "Image/fireaxegift.png", boxed: "Image/fireaxebox.png", loose: "Image/fireaxe.png" },
+    };
+
+    const BULK_CYCLES = {
+      wood: {
+        prefix: "Cut Switch",
+        options: [
+          { key: "cut1x1", label: "1x1cut TL" },
+          { key: "uncut", label: "Uncut TL" }
+        ]
+      },
+      item: {
+        prefix: "Form Switch",
+        options: [
+          { key: "gift", label: "Gift" },
+          { key: "boxed", label: "Box" },
+          { key: "loose", label: "Loose" }
+        ]
+      }
     };
 
     const SEARCH_ALIASES = {
@@ -523,6 +527,7 @@
 
     let added = Object.create(null);
     let forms = Object.create(null);
+    let bulkIdx = { wood: 0, item: 0 };
     let tab = "wood";
     let q = "";
     let secFilter = "ALL";
@@ -533,15 +538,42 @@
       if (saved) {
         if (saved.added) added = saved.added;
         if (saved.forms) forms = saved.forms;
+        if (saved.bulkIdx) bulkIdx = { ...bulkIdx, ...saved.bulkIdx };
         if (["wood", "item", "service"].includes(saved.tab)) tab = saved.tab;
       }
     } catch (_) {}
 
     const save = () => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ added, forms, tab })); } catch (_) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ added, forms, bulkIdx, tab })); } catch (_) {}
     };
 
     const activeOpt = item => item._optMap[forms[item.id]] || item._opts[0] || null;
+
+    function currentBulkOption(targetTab) {
+      const cfg = BULK_CYCLES[targetTab];
+      if (!cfg || !cfg.options.length) return null;
+      const idx = typeof bulkIdx[targetTab] === "number" ? bulkIdx[targetTab] % cfg.options.length : 0;
+      return cfg.options[idx];
+    }
+
+    function applyBulkOption(targetTab) {
+      const cfg = BULK_CYCLES[targetTab];
+      if (!cfg || !cfg.options.length) return;
+      const curIdx = typeof bulkIdx[targetTab] === "number" ? bulkIdx[targetTab] : 0;
+      const nextIdx = (curIdx + 1) % cfg.options.length;
+      bulkIdx[targetTab] = nextIdx;
+      const chosen = cfg.options[nextIdx];
+
+      for (const item of BY_TAB[targetTab]) {
+        // Only apply to items with 2 or more options; single-option items (e.g. Loose-only) stay as-is
+        if (item._opts.length >= 2 && item._optMap[chosen.key]) {
+          forms[item.id] = chosen.key;
+        }
+      }
+      save();
+      renderMain();
+      toast(`${cfg.prefix}: ${chosen.label}`);
+    }
 
     const itemTotalQty = id => {
       let n = 0;
@@ -643,6 +675,11 @@
 
     function renderMain() {
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      const cfg = BULK_CYCLES[tab];
+      const chosen = currentBulkOption(tab);
+      const bulkBtn = cfg && chosen ? `
+        <button type="button" id="bulkBtn">${esc(cfg.prefix)}: ${esc(chosen.label)}</button>
+      ` : "";
       const chips = SECS[tab].length > 1 ? `
         <div class="row">
           <button type="button" data-chip="ALL" class="${secFilter === "ALL" ? "active" : ""}">All</button>
@@ -653,6 +690,7 @@
         <div class="panel">
           <div class="row">
             <input id="search" type="text" placeholder="Search starting letter..." value="${esc(q)}" />
+            ${bulkBtn}
             <button type="button" id="onlyCartBtn" class="${onlyCart ? "active" : ""}">In Receipt</button>
           </div>
           ${chips}
@@ -660,6 +698,7 @@
         <div id="list"></div>
       `;
       document.getElementById("search").addEventListener("input", e => { q = e.target.value; renderList(); });
+      if (cfg && chosen) document.getElementById("bulkBtn").addEventListener("click", () => applyBulkOption(tab));
       document.getElementById("onlyCartBtn").addEventListener("click", () => { onlyCart = !onlyCart; renderMain(); });
       renderList();
     }
@@ -781,8 +820,6 @@
     document.getElementById("receiptBtn").addEventListener("click", openRc);
     document.getElementById("stickyOpen").addEventListener("click", openRc);
     document.getElementById("closeReceipt").addEventListener("click", closeRc);
-    document.getElementById("guideBtn").addEventListener("click", () => document.getElementById("guideModal").classList.add("open"));
-    document.getElementById("closeGuide").addEventListener("click", () => document.getElementById("guideModal").classList.remove("open"));
     document.getElementById("stickyCopy").addEventListener("click", copyReceipt);
     document.getElementById("copyBtn").addEventListener("click", copyReceipt);
     document.getElementById("clearBtn").addEventListener("click", () => {
