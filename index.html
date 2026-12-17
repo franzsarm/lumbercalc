@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="background:#000000;color:#f2f6fc;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,11 +20,14 @@
 
     * { box-sizing: border-box; }
 
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+    }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
       font-size: 16px;
       line-height: 1.4;
       padding-bottom: 84px;
@@ -841,7 +844,7 @@
     }
   </style>
 </head>
-<body>
+<body style="background:#000000;color:#f2f6fc;">
   <header>
     <div class="header-left">
       <div class="brand-logo" aria-label="LT2 Calculator">
@@ -863,7 +866,11 @@
     <button type="button" class="header-add-btn" id="headerAddBtn">Receipt (0)</button>
   </header>
 
-  <main id="main"></main>
+  <main id="main">
+    <div class="controls-panel">
+      <div style="color:#9cb3d1;font-size:0.9rem;padding:4px 2px;">Loading LT2 Calculator...</div>
+    </div>
+  </main>
 
   <div class="sticky-bar" id="stickyBar">
     <div class="sticky-summary">
@@ -2267,32 +2274,6 @@
         closePopup();
       }
     });
-
-    // Optional offline cache when served over HTTP/HTTPS (safe no-op on file://)
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      const swCode = `
-        const CACHE = "lt2-calc-v1";
-        self.addEventListener("install", e => {
-          e.waitUntil(caches.open(CACHE).then(c => c.addAll([self.registration.scope])).catch(() => {}));
-          self.skipWaiting();
-        });
-        self.addEventListener("fetch", e => {
-          if (e.request.method !== "GET") return;
-          e.respondWith(
-            caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
-              const copy = res.clone();
-              caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
-              return res;
-            }).catch(() => cached))
-          );
-        });
-      `;
-      try {
-        const blob = new Blob([swCode], { type: "application/javascript" });
-        const swUrl = URL.createObjectURL(blob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
-      } catch (_) {}
-    }
 
     loadState();
     updateHeaderBadge();
