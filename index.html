@@ -72,16 +72,36 @@
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .card {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-      padding: 8px;
-      background: #0d1524;
-      border: 1px solid #1d2d4a;
-      border-radius: 8px;
+     display: flex;
+     flex-direction: column;
+     justify-content: space-between;
+     gap: 6px;
+     padding: 8px;
+     background: #0d1524;
+     border: 1px solid #1d2d4a;
+     border-radius: 8px;
+     text-align: center;
     }
     .card.in-cart { border-color: #22c55e; }
+    .img-box {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 4px;
+      background: #080c14;
+      border: 1px solid #1b2942;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
     .name { font-weight: 800; font-size: 0.96rem; }
     .meta { font-size: 0.78rem; color: #94a3b8; }
     .price { font-size: 1.1rem; font-weight: 800; color: #4ade80; }
@@ -211,6 +231,17 @@
 
   <script>
     const STORAGE_KEY = "lt2_calc_plain_v1";
+
+    // ADD YOUR IMAGE URLS HERE LATER
+    // Woods (single image, stays the same when switching cut):
+    //   "w-phantom": "https://example.com/phantom.png",
+    // Items (changes when switching Gift / Box / Loose):
+    //   "i-fire-axe": { gift: "url-gift.png", boxed: "url-box.png", loose: "url-loose.png" },
+    // Services (optional single image):
+    //   "s-shop": "https://example.com/shop.png",
+    const IMAGES = {
+      "w-phantom": "https://lumber-tycoon-2.fandom.com/wiki/Phantom_Wood?file=THUMBlonecaveplank.png",
+    };
 
     const SEARCH_ALIASES = {
       glorbitems: ["i-glorb-axe", "i-glorbbag", "i-worms", "i-sand", "i-lightbulb"]
@@ -375,17 +406,17 @@
       { id: "i-jack-o-melon", tab: "item", section: "PUMPKINS", name: "Jack-O'-Melon", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
       { id: "i-carved-pumpkin", tab: "item", section: "PUMPKINS", name: "Carved Pumpkin", giftPrice: null, boxedPrice: 60000, loosePrice: 65000 },
 
-      { id: "i-wobblebobble", tab: "item", section: "WOBBLE BOBBLES", name: "Uncertainty Wobble(yellow)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-      { id: "i-wobblierbobblier", tab: "item", section: "WOBBLE BOBBLES", name: "Less Certainty Wobble(red)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-      { id: "i-bobbily-wobbily", tab: "item", section: "WOBBLE BOBBLES", name: "High Confidence Wobble(purplehead.green)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-      { id: "i-wobilee-bobilee", tab: "item", section: "WOBBLE BOBBLES", name: "Low Confidence Wobble(greenhead.purple)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-      { id: "i-wolliby-bolliwy", tab: "item", section: "WOBBLE BOBBLES", name: "Mostly Teal Wobble", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-      { id: "i-bollily-wollolily", tab: "item", section: "WOBBLE BOBBLES", name: "Fabulous Gift(pink)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-      { id: "i-wabble-babble", tab: "item", section: "WOBBLE BOBBLES", name: "Lowest Confidence Wobble(orange)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-      { id: "i-woarble-baerble", tab: "item", section: "WOBBLE BOBBLES", name: "Most Confusion Wobble(white)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-      { id: "i-woable-wobble", tab: "item", section: "WOBBLE BOBBLES", name: "Shock and Awe Wobble(blue)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-      { id: "i-nobble-nobble", tab: "item", section: "WOBBLE BOBBLES", name: "Doom and Despair Wobble(black)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-      { id: "i-snobble-frobble", tab: "item", section: "WOBBLE BOBBLES", name: "Snow and Ice Wobble(Ice)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-wobblebobble", tab: "item", section: "WOBBLE", name: "Uncertainty Wobble(yellow)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-wobblierbobblier", tab: "item", section: "WOBBLE", name: "Less Certainty Wobble(red)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-bobbily-wobbily", tab: "item", section: "WOBBLE", name: "High Confidence Wobble(purple)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-wobilee-bobilee", tab: "item", section: "WOBBLE", name: "Low Confidence Wobble(green)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-wolliby-bolliwy", tab: "item", section: "WOBBLE", name: "Mostly Teal Wobble(teal)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-bollily-wollolily", tab: "item", section: "WOBBLE", name: "Fabulous Gift(pink)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-wabble-babble", tab: "item", section: "WOBBLE", name: "Lowest Confidence Wobble(orange)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-woarble-baerble", tab: "item", section: "WOBBLE", name: "Most Confusion Wobble(white)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-woable-wobble", tab: "item", section: "WOBBLE", name: "Shock and Awe Wobble(blue)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-nobble-nobble", tab: "item", section: "WOBBLE", name: "Doom and Despair Wobble(black)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
+      { id: "i-snobble-frobble", tab: "item", section: "WOBBLE", name: "Snow and Ice Wobble(Ice)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
 
       { id: "i-sleigh", tab: "item", section: "VEHICLES", name: "Sleigh", giftPrice: 450000, boxedPrice: 200000, loosePrice: 100000 },
       { id: "i-toboggan", tab: "item", section: "VEHICLES", name: "Toboggan", giftPrice: 500000, boxedPrice: 250000, loosePrice: 100000 },
@@ -439,6 +470,16 @@
       if (Math.abs(n) >= 1e3) return "$" + trimZ((n / 1e3).toFixed(3)) + "k";
       return "$" + n.toLocaleString();
     };
+
+    function getImgUrl(item, opt) {
+      const entry = IMAGES[item.id];
+      if (!entry) return "";
+      if (typeof entry === "string") return entry;
+      // For items, switch image based on active option (gift / boxed / loose)
+      if (item.tab === "item" && opt) return entry[opt.key] || "";
+      // For woods (and others), stay the same regardless of cut option
+      return entry.default || "";
+    }
 
     function getOpts(item) {
       if (item.tab === "wood") {
@@ -539,6 +580,7 @@
 
     function renderCard(item) {
       const opt = activeOpt(item);
+      const imgUrl = getImgUrl(item, opt);
       const curQty = opt ? (added[`${item.id}::${opt.key}`]?.qty || 0) : 0;
       const tot = itemTotalQty(item.id);
       const pills = item._opts.length > 1 ? `
@@ -547,6 +589,7 @@
       return `
         <div id="c-${item.id}" class="card${tot > 0 ? " in-cart" : ""}">
           <div>
+            <div class="img-box">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(item.name)}" loading="lazy" />` : ""}</div>
             <div class="name">${esc(item.name)}</div>
             <div class="meta">${item.tag ? esc(item.tag) : esc(item.section)}</div>
             <div class="price">${opt ? fmt(opt.price) : "$0"}</div>
