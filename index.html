@@ -28,20 +28,21 @@
       font-size: 16px;
       line-height: 1.4;
       padding-bottom: 84px;
+      text-rendering: optimizeSpeed;
     }
 
     header {
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(6, 9, 15, 0.95);
-      backdrop-filter: blur(10px);
+      background: #06090f;
       border-bottom: 1px solid var(--line);
       padding: 8px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      contain: layout style;
     }
 
     .header-left {
@@ -313,6 +314,8 @@
       border-radius: 12px;
       margin-bottom: 14px;
       overflow: hidden;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 260px;
     }
 
     .sec-head {
@@ -338,7 +341,6 @@
       flex-wrap: wrap;
     }
 
-    /* Storefront Catalog Grid */
     .store-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
@@ -364,7 +366,7 @@
       justify-content: space-between;
       gap: 9px;
       min-width: 0;
-      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+      contain: layout style;
     }
 
     .store-card:hover {
@@ -518,7 +520,6 @@
       flex-shrink: 0;
     }
 
-    /* 1-Tap Pill Buttons */
     .pill-row {
       display: flex;
       gap: 4px;
@@ -568,6 +569,7 @@
       align-items: center;
       justify-content: center;
       user-select: none;
+      touch-action: manipulation;
     }
 
     .plus-btn {
@@ -593,21 +595,20 @@
       padding: 4px;
     }
 
-    /* Sticky Bottom Bar */
     .sticky-bar {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
       z-index: 30;
-      background: rgba(6, 9, 15, 0.96);
-      backdrop-filter: blur(12px);
+      background: #06090f;
       border-top: 1px solid var(--blue);
       padding: 9px 14px;
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      contain: layout style;
     }
     .sticky-bar.visible {
       display: flex;
@@ -663,12 +664,11 @@
       cursor: pointer;
     }
 
-    /* Modals & Guide */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.84);
       z-index: 50;
       padding: 14px;
       align-items: center;
@@ -854,34 +854,34 @@
         <span>LT2 Calc</span>
       </div>
       <nav class="tabs" id="navTabs">
-        <button class="tab active" data-tab="wood" onclick="setTab('wood')">Wood <span class="tab-hit" id="hit-wood" style="display:none;"></span></button>
-        <button class="tab" data-tab="item" onclick="setTab('item')">Item <span class="tab-hit" id="hit-item" style="display:none;"></span></button>
-        <button class="tab" data-tab="service" onclick="setTab('service')">Service <span class="tab-hit" id="hit-service" style="display:none;"></span></button>
+        <button type="button" class="tab active" data-tab="wood">Wood <span class="tab-hit" id="hit-wood" style="display:none;"></span></button>
+        <button type="button" class="tab" data-tab="item">Item <span class="tab-hit" id="hit-item" style="display:none;"></span></button>
+        <button type="button" class="tab" data-tab="service">Service <span class="tab-hit" id="hit-service" style="display:none;"></span></button>
       </nav>
     </div>
-    <button type="button" class="guide-btn" onclick="openGuideModal()">Guide</button>
-    <button type="button" class="header-add-btn" id="headerAddBtn" onclick="openPopup()">Receipt (0)</button>
+    <button type="button" class="guide-btn" id="openGuideBtn">Guide</button>
+    <button type="button" class="header-add-btn" id="headerAddBtn">Receipt (0)</button>
   </header>
 
   <main id="main"></main>
 
   <div class="sticky-bar" id="stickyBar">
     <div class="sticky-summary">
-      <span class="sticky-count" id="stickyCount">0 items</span>
+      <span class="sticky-count" id="stickyCount">0 units (0 lines)</span>
       <span class="sticky-total" id="stickyTotal">$0</span>
     </div>
     <div class="sticky-actions">
-      <button type="button" class="sticky-view-btn" onclick="openPopup()">Receipt</button>
-      <button type="button" class="sticky-copy-btn" onclick="copyDiscord()">Copy Discord</button>
+      <button type="button" class="sticky-view-btn" id="stickyReceiptBtn">Receipt</button>
+      <button type="button" class="sticky-copy-btn" id="stickyCopyBtn">Copy Discord</button>
     </div>
   </div>
 
   <!-- Guide Modal -->
-  <div class="modal-backdrop" id="guideModal" onclick="if(event.target===this)closeGuideModal()">
+  <div class="modal-backdrop" id="guideModal">
     <div class="modal">
       <div class="modal-top">
         <h2>Sarm's Storefront Guide</h2>
-        <button type="button" style="min-height:38px;padding:6px 12px;cursor:pointer;" onclick="closeGuideModal()">✕</button>
+        <button type="button" id="closeGuideBtn" style="min-height:38px;padding:6px 12px;cursor:pointer;">✕</button>
       </div>
       <div class="guide-card" style="border-left-color:#34c77b;">
         <div class="guide-title">What is TL?</div>
@@ -917,11 +917,11 @@
   </div>
 
   <!-- Receipt Modal -->
-  <div class="modal-backdrop" id="calcModal" onclick="if(event.target===this)closePopup()">
+  <div class="modal-backdrop" id="calcModal">
     <div class="modal">
       <div class="modal-top">
         <h2>Receipt</h2>
-        <button type="button" style="min-height:38px;padding:6px 12px;cursor:pointer;" onclick="closePopup()">✕</button>
+        <button type="button" id="closeCalcBtn" style="min-height:38px;padding:6px 12px;cursor:pointer;">✕</button>
       </div>
       <div class="added-list" id="addedList"></div>
       <div class="total-line">
@@ -929,8 +929,8 @@
         <span id="popupTotal">$0</span>
       </div>
       <div class="modal-actions">
-        <button type="button" class="copy-btn" onclick="copyDiscord()">Copy Receipt</button>
-        <button type="button" style="color:var(--red);" onclick="clearAll()">Clear</button>
+        <button type="button" class="copy-btn" id="modalCopyBtn">Copy Receipt</button>
+        <button type="button" id="modalClearBtn" style="color:var(--red);">Clear</button>
       </div>
     </div>
   </div>
@@ -1206,42 +1206,17 @@
     ];
     // =======================================================================
 
-    const ENTRY_BY_ID = Object.fromEntries(DEFAULT_ENTRIES.map(e => [e.id, e]));
-    let added = {};
-    let draftQty = {};
-    let sectionForms = {};
-    let allTabForms = {};
-    let entryForms = {};
-    let tab = "wood";
-    let q = "";
-    let secFilter = "ALL";
-    let onlyInCart = false;
-    let holdTimer = null;
-    let holdInterval = null;
+    const ESC_MAP = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ESC_MAP[c]);
+    }
 
     function cleanCategoryLabel(raw) {
       return String(raw ?? "").replace(/[<>]/g, "").trim();
     }
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          added, sectionForms, allTabForms, entryForms, lastTab: tab
-        }));
-      } catch (_) {}
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.added && typeof parsed.added === "object") added = parsed.added;
-        if (parsed.sectionForms && typeof parsed.sectionForms === "object") sectionForms = parsed.sectionForms;
-        if (parsed.allTabForms && typeof parsed.allTabForms === "object") allTabForms = parsed.allTabForms;
-        if (parsed.entryForms && typeof parsed.entryForms === "object") entryForms = parsed.entryForms;
-        if (["wood", "item", "service"].includes(parsed.lastTab)) tab = parsed.lastTab;
-      } catch (_) {}
+    function normalizeSearchKey(str) {
+      return String(str ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
     }
 
     function trimTrailingZeros(str) {
@@ -1270,23 +1245,7 @@
       return n.toLocaleString();
     }
 
-    function priceHtml(valText) {
-      return `<span class="price-val">${esc(valText)}</span>`;
-    }
-
-    function getWoodTagHtml(item) {
-      if (item.tab !== "wood" || !item.tag) return "";
-      const normalized = String(item.tag).trim().toLowerCase();
-      let cls = "rarity-tag";
-      if (normalized === "common") cls += " rarity-common";
-      else if (normalized === "rare") cls += " rarity-rare";
-      else if (normalized === "seasonal") cls += " rarity-seasonal";
-      else if (normalized === "unique") cls += " rarity-unique";
-      return `<span class="${cls}">${esc(item.tag)}</span>`;
-    }
-
-    function getAvailableOptions(item) {
-      if (!item) return [];
+    function computeOptions(item) {
       if (item.tab === "wood") {
         const opts = [];
         if (item.cut1x1 != null) opts.push({ key: "cut1x1", label: "1x1cut TL", tag: "__1x1cut__", price: Number(item.cut1x1) || 0 });
@@ -1301,6 +1260,98 @@
         return opts;
       }
       return [{ key: "service", label: "Service", tag: "", price: Number(item.price) || 0 }];
+    }
+
+    const ALIAS_MATCHERS = Object.entries(SEARCH_ALIASES).map(([aliasKey, ids]) => ({
+      compactAlias: normalizeSearchKey(aliasKey),
+      idSet: new Set(ids)
+    }));
+
+    const ENTRY_BY_ID = Object.create(null);
+    const ENTRIES_BY_TAB = { wood: [], item: [], service: [] };
+    const SECTIONS_BY_TAB = { wood: [], item: [], service: [] };
+
+    for (const item of DEFAULT_ENTRIES) {
+      item._lowerName = item.name.toLowerCase();
+      item._compactName = normalizeSearchKey(item.name);
+      item._lowerTag = item.tag ? String(item.tag).toLowerCase() : "";
+      item._cleanGroup = item.groupLabel ? cleanCategoryLabel(item.groupLabel).toLowerCase() : "";
+      item._cleanSection = cleanCategoryLabel(item.section);
+      item._options = computeOptions(item);
+      item._optionMap = Object.fromEntries(item._options.map(o => [o.key, o]));
+
+      ENTRY_BY_ID[item.id] = item;
+      ENTRIES_BY_TAB[item.tab].push(item);
+      if (!SECTIONS_BY_TAB[item.tab].includes(item.section)) {
+        SECTIONS_BY_TAB[item.tab].push(item.section);
+      }
+    }
+
+    let added = Object.create(null);
+    let cartByItemId = Object.create(null);
+    let draftQty = Object.create(null);
+    let sectionForms = Object.create(null);
+    let allTabForms = Object.create(null);
+    let entryForms = Object.create(null);
+    let tab = "wood";
+    let q = "";
+    let secFilter = "ALL";
+    let onlyInCart = false;
+    let holdTimer = null;
+    let holdInterval = null;
+    let popupDirty = true;
+
+    const elMain = document.getElementById("main");
+    const elHeaderAddBtn = document.getElementById("headerAddBtn");
+    const elStickyBar = document.getElementById("stickyBar");
+    const elStickyCount = document.getElementById("stickyCount");
+    const elStickyTotal = document.getElementById("stickyTotal");
+    const elGuideModal = document.getElementById("guideModal");
+    const elCalcModal = document.getElementById("calcModal");
+    const elAddedList = document.getElementById("addedList");
+    const elPopupTotal = document.getElementById("popupTotal");
+    const elToast = document.getElementById("toast");
+
+    function rebuildCartIndex() {
+      cartByItemId = Object.create(null);
+      for (const [cartKey, entry] of Object.entries(added)) {
+        if (!entry || entry.qty <= 0) continue;
+        if (!cartByItemId[entry.id]) cartByItemId[entry.id] = [];
+        cartByItemId[entry.id].push({ cartKey, entry });
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          added, sectionForms, allTabForms, entryForms, lastTab: tab
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.added && typeof parsed.added === "object") added = parsed.added;
+        if (parsed.sectionForms && typeof parsed.sectionForms === "object") sectionForms = parsed.sectionForms;
+        if (parsed.allTabForms && typeof parsed.allTabForms === "object") allTabForms = parsed.allTabForms;
+        if (parsed.entryForms && typeof parsed.entryForms === "object") entryForms = parsed.entryForms;
+        if (["wood", "item", "service"].includes(parsed.lastTab)) tab = parsed.lastTab;
+      } catch (_) {}
+      rebuildCartIndex();
+    }
+
+    function getWoodTagHtml(item) {
+      if (item.tab !== "wood" || !item.tag) return "";
+      const normalized = item._lowerTag.trim();
+      let cls = "rarity-tag";
+      if (normalized === "common") cls += " rarity-common";
+      else if (normalized === "rare") cls += " rarity-rare";
+      else if (normalized === "seasonal") cls += " rarity-seasonal";
+      else if (normalized === "unique") cls += " rarity-unique";
+      return `<span class="${cls}">${esc(item.tag)}</span>`;
     }
 
     function getTabOptionChoices(targetTab) {
@@ -1325,15 +1376,16 @@
     }
 
     function resolveActiveOption(item) {
-      const opts = getAvailableOptions(item);
+      const opts = item._options;
       if (!opts.length) return null;
       if (item.tab === "service" || opts.length === 1) return opts[0];
 
       const chosenKey = entryForms[item.id] || sectionForms[secKey(item.tab, item.section)] || allTabForms[item.tab] || opts[0].key;
-      return opts.find(o => o.key === chosenKey) || opts[0];
+      return item._optionMap[chosenKey] || opts[0];
     }
 
     function setTab(t) {
+      if (tab === t && secFilter === "ALL" && !onlyInCart) return;
       tab = t;
       secFilter = "ALL";
       onlyInCart = false;
@@ -1342,45 +1394,46 @@
       renderMain();
     }
 
-    function normalizeSearchKey(str) {
-      return String(str ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    }
-
-    function matchesSearchQuery(entry, rawQuery) {
-      const trimmed = String(rawQuery ?? "").trim();
-      if (!trimmed) return true;
-
-      const lowerQuery = trimmed.toLowerCase();
-      const compactQuery = normalizeSearchKey(trimmed);
+    function matchesSearchQuery(item, lowerQuery, compactQuery) {
+      if (!lowerQuery && !compactQuery) return true;
 
       if (compactQuery) {
-        for (const [aliasKey, ids] of Object.entries(SEARCH_ALIASES)) {
-          const compactAlias = normalizeSearchKey(aliasKey);
-          if (compactAlias && compactAlias.startsWith(compactQuery) && ids.includes(entry.id)) {
+        for (let i = 0; i < ALIAS_MATCHERS.length; i++) {
+          const m = ALIAS_MATCHERS[i];
+          if (m.compactAlias && m.compactAlias.startsWith(compactQuery) && m.idSet.has(item.id)) {
             return true;
           }
         }
       }
 
-      if (entry.name.toLowerCase().startsWith(lowerQuery)) return true;
-      if (entry.tag && String(entry.tag).toLowerCase().startsWith(lowerQuery)) return true;
-      if (entry.groupLabel && cleanCategoryLabel(entry.groupLabel).toLowerCase().startsWith(lowerQuery)) return true;
-      if (compactQuery && normalizeSearchKey(entry.name).startsWith(compactQuery)) return true;
+      if (lowerQuery) {
+        if (item._lowerName.startsWith(lowerQuery)) return true;
+        if (item._lowerTag && item._lowerTag.startsWith(lowerQuery)) return true;
+        if (item._cleanGroup && item._cleanGroup.startsWith(lowerQuery)) return true;
+      }
+      if (compactQuery && item._compactName.startsWith(compactQuery)) return true;
 
       return false;
     }
 
     function updateGlobalSearchBadges() {
       const trimmed = q.trim();
+      const lowerQuery = trimmed.toLowerCase();
+      const compactQuery = normalizeSearchKey(trimmed);
+
       for (const t of ["wood", "item", "service"]) {
         const badge = document.getElementById("hit-" + t);
         if (!badge) continue;
-        if (!trimmed) {
+        if (!trimmed || t === tab) {
           badge.style.display = "none";
           continue;
         }
-        const count = DEFAULT_ENTRIES.filter(e => e.tab === t && matchesSearchQuery(e, trimmed)).length;
-        if (count > 0 && t !== tab) {
+        let count = 0;
+        const list = ENTRIES_BY_TAB[t];
+        for (let i = 0; i < list.length; i++) {
+          if (matchesSearchQuery(list[i], lowerQuery, compactQuery)) count++;
+        }
+        if (count > 0) {
           badge.textContent = String(count);
           badge.style.display = "inline-flex";
         } else {
@@ -1394,14 +1447,13 @@
       sectionForms[secKey(targetTab, sectionName)] = cleanForm;
       let appliedCount = 0;
 
-      for (const item of DEFAULT_ENTRIES) {
-        if (item.tab !== targetTab || item.section !== sectionName) continue;
+      for (const item of ENTRIES_BY_TAB[targetTab]) {
+        if (item.section !== sectionName) continue;
         if (!cleanForm) {
           delete entryForms[item.id];
           continue;
         }
-        const avail = getAvailableOptions(item);
-        if (avail.some(o => o.key === cleanForm)) {
+        if (item._optionMap[cleanForm]) {
           entryForms[item.id] = cleanForm;
           appliedCount++;
         }
@@ -1428,8 +1480,7 @@
       const cleanForm = formKey || "";
       allTabForms[targetTab] = cleanForm;
 
-      const tabSections = new Set(DEFAULT_ENTRIES.filter(e => e.tab === targetTab).map(e => e.section));
-      for (const sec of tabSections) {
+      for (const sec of SECTIONS_BY_TAB[targetTab]) {
         setSectionState(targetTab, sec, cleanForm);
       }
       saveState();
@@ -1447,8 +1498,7 @@
     function selectPill(entryId, formKey) {
       const item = ENTRY_BY_ID[entryId];
       if (!item) return;
-      const opts = getAvailableOptions(item);
-      const opt = opts.find(o => o.key === formKey);
+      const opt = item._optionMap[formKey];
       if (!opt) return;
 
       entryForms[item.id] = opt.key;
@@ -1458,14 +1508,18 @@
       showToast(`${item.name}: ${opt.label}`);
     }
 
+    function priceSpan(valText) {
+      return `<span class="price-val">${esc(valText)}</span>`;
+    }
+
     function formatItemPriceLine(item) {
-      if (item.tab === "service") return `<span class="nowrap-opt">Fixed : ${priceHtml(fmt(item.price))}</span>`;
-      const opts = getAvailableOptions(item);
+      if (item.tab === "service") return `<span class="nowrap-opt">Fixed : ${priceSpan(fmt(item.price))}</span>`;
+      const opts = item._options;
       if (!opts.length) return `<span class="nowrap-opt">Unavailable</span>`;
       if (item.tab === "wood") {
-        return opts.map(o => `<span class="nowrap-opt">${esc(o.label)} : ${priceHtml(fmt(o.price))}</span>`).join(`<span class="nowrap-opt">•</span>`);
+        return opts.map(o => `<span class="nowrap-opt">${esc(o.label)} : ${priceSpan(fmt(o.price))}</span>`).join(`<span class="nowrap-opt">•</span>`);
       }
-      return opts.map(o => `<span class="nowrap-opt">${esc(o.label)} : ${priceHtml(fmtShort(o.price))}</span>`).join(`<span class="nowrap-opt">|</span>`);
+      return opts.map(o => `<span class="nowrap-opt">${esc(o.label)} : ${priceSpan(fmtShort(o.price))}</span>`).join(`<span class="nowrap-opt">|</span>`);
     }
 
     function renderSelectedPriceBox(item, activeOpt) {
@@ -1493,14 +1547,16 @@
       `;
     }
 
-    function getCartEntriesForId(id) {
-      return Object.entries(added)
-        .filter(([, entry]) => entry.id === id && entry.qty > 0)
-        .map(([cartKey, entry]) => ({ cartKey, ...entry }));
+    function getCartListForId(id) {
+      return cartByItemId[id] || [];
     }
 
     function getTotalQtyForId(id) {
-      return getCartEntriesForId(id).reduce((sum, e) => sum + e.qty, 0);
+      const list = cartByItemId[id];
+      if (!list) return 0;
+      let sum = 0;
+      for (let i = 0; i < list.length; i++) sum += list[i].entry.qty;
+      return sum;
     }
 
     function getQtyForActiveOption(item) {
@@ -1532,8 +1588,8 @@
     }
 
     function syncAllVisibleCounters() {
-      for (const item of DEFAULT_ENTRIES) {
-        syncCounterInput(item.id);
+      for (let i = 0; i < DEFAULT_ENTRIES.length; i++) {
+        syncCounterInput(DEFAULT_ENTRIES[i].id);
       }
     }
 
@@ -1548,7 +1604,6 @@
       const cleaned = String(raw).replace(/[^\d]/g, "");
       const typedQty = cleaned === "" ? 0 : parseInt(cleaned, 10);
       const currentQty = getQtyForActiveOption(item);
-
       const targetQty = (typedQty > 0 && typedQty !== currentQty) ? typedQty : currentQty + 1;
 
       entryForms[item.id] = activeOpt.key;
@@ -1636,15 +1691,21 @@
       setItemQuantity(item, num, activeOpt, true);
     }
 
+    function afterCartChange() {
+      rebuildCartIndex();
+      popupDirty = true;
+      saveState();
+      updateHeaderBadge();
+      if (elCalcModal.classList.contains("open")) renderPopup();
+    }
+
     function removeCartKey(cartKey) {
       const existing = added[cartKey];
       if (!existing) return;
       delete added[cartKey];
       delete draftQty[existing.id];
-      saveState();
-      updateHeaderBadge();
+      afterCartChange();
       renderSearchResults();
-      renderPopup();
       showToast("Removed");
     }
 
@@ -1658,10 +1719,8 @@
       }
       entry.qty = nextQty;
       draftQty[entry.id] = String(nextQty);
-      saveState();
+      afterCartChange();
       syncCounterInput(entry.id);
-      updateHeaderBadge();
-      renderPopup();
     }
 
     function swapReceiptOption(oldCartKey, newOptKey) {
@@ -1669,7 +1728,7 @@
       if (!entry) return;
       const item = ENTRY_BY_ID[entry.id];
       if (!item) return;
-      const newOpt = getAvailableOptions(item).find(o => o.key === newOptKey);
+      const newOpt = item._optionMap[newOptKey];
       if (!newOpt || newOpt.key === entry.optionKey) return;
 
       delete added[oldCartKey];
@@ -1686,16 +1745,13 @@
         qty: (existingNew ? existingNew.qty : 0) + entry.qty
       };
       entryForms[item.id] = newOpt.key;
-      saveState();
-      updateHeaderBadge();
+      afterCartChange();
       renderSearchResults();
-      renderPopup();
       showToast(`Switched to ${newOpt.label}`);
     }
 
     function setItemQuantity(item, qty, opt, syncInput = true) {
       const cartKey = `${item.id}::${opt.key}`;
-
       if (qty > 0) {
         added[cartKey] = {
           id: item.id,
@@ -1713,89 +1769,62 @@
         delete draftQty[item.id];
       }
 
-      saveState();
-      if (syncInput) {
-        syncCounterInput(item.id);
-      }
-      updateHeaderBadge();
-      renderPopup();
+      afterCartChange();
+      if (syncInput) syncCounterInput(item.id);
       showToast(qty > 0 ? `${qty}x ${opt.label} added` : "Removed");
     }
 
     function removeAdded(cartKey) {
       const removedEntry = added[cartKey];
       delete added[cartKey];
-      if (removedEntry) {
-        delete draftQty[removedEntry.id];
-      }
-      saveState();
-      updateHeaderBadge();
+      if (removedEntry) delete draftQty[removedEntry.id];
+      afterCartChange();
       renderSearchResults();
-      renderPopup();
     }
 
     function clearAll() {
-      added = {};
-      draftQty = {};
-      saveState();
+      added = Object.create(null);
+      draftQty = Object.create(null);
+      afterCartChange();
       syncAllVisibleCounters();
-      updateHeaderBadge();
       renderSearchResults();
-      renderPopup();
       showToast("Receipt cleared");
     }
 
-    function getReceiptTotal() {
+    function getReceiptSummary() {
       let total = 0;
+      let units = 0;
+      let lines = 0;
       for (const entry of Object.values(added)) {
         total += entry.unitPrice * entry.qty;
+        units += entry.qty;
+        lines++;
       }
-      return total;
-    }
-
-    function getReceiptItemCount() {
-      let sum = 0;
-      for (const entry of Object.values(added)) {
-        sum += entry.qty;
-      }
-      return sum;
+      return { total, units, lines };
     }
 
     function updateHeaderBadge() {
-      const lineCount = Object.keys(added).length;
-      const itemCount = getReceiptItemCount();
-      const total = getReceiptTotal();
-
-      document.getElementById("headerAddBtn").textContent = lineCount > 0
-        ? `Receipt (${lineCount}) • ${fmt(total)}`
+      const { total, units, lines } = getReceiptSummary();
+      elHeaderAddBtn.textContent = lines > 0
+        ? `Receipt (${lines}) • ${fmt(total)}`
         : "Receipt (0)";
 
-      const sticky = document.getElementById("stickyBar");
-      if (lineCount > 0) {
-        sticky.classList.add("visible");
-        document.getElementById("stickyCount").textContent = `${itemCount} ${itemCount === 1 ? "unit" : "units"} (${lineCount} ${lineCount === 1 ? "line" : "lines"})`;
-        document.getElementById("stickyTotal").textContent = fmt(total);
+      if (lines > 0) {
+        elStickyBar.classList.add("visible");
+        elStickyCount.textContent = `${units} ${units === 1 ? "unit" : "units"} (${lines} ${lines === 1 ? "line" : "lines"})`;
+        elStickyTotal.textContent = fmt(total);
       } else {
-        sticky.classList.remove("visible");
+        elStickyBar.classList.remove("visible");
       }
     }
 
-    function openGuideModal() {
-      document.getElementById("guideModal").classList.add("open");
-    }
-
-    function closeGuideModal() {
-      document.getElementById("guideModal").classList.remove("open");
-    }
-
+    function openGuideModal() { elGuideModal.classList.add("open"); }
+    function closeGuideModal() { elGuideModal.classList.remove("open"); }
     function openPopup() {
-      renderPopup();
-      document.getElementById("calcModal").classList.add("open");
+      if (popupDirty) renderPopup();
+      elCalcModal.classList.add("open");
     }
-
-    function closePopup() {
-      document.getElementById("calcModal").classList.remove("open");
-    }
+    function closePopup() { elCalcModal.classList.remove("open"); }
 
     function getCardMeta(item) {
       const inCartCls = getTotalQtyForId(item.id) > 0 ? " in-cart" : "";
@@ -1813,15 +1842,15 @@
 
     function renderEntryCard(item) {
       const displayQty = getDisplayQtyForId(item.id);
-      const opts = getAvailableOptions(item);
+      const opts = item._options;
       const activeOpt = resolveActiveOption(item);
       const cardMeta = getCardMeta(item);
       const woodTagHtml = getWoodTagHtml(item);
-      const cartEntries = getCartEntriesForId(item.id);
+      const cartEntries = getCartListForId(item.id);
 
       const cartBadgeHtml = cartEntries.length > 0 ? `
         <div class="cart-summary-badge">
-          In receipt: ${cartEntries.map(e => item.tab === "service" ? `${e.qty}x` : `${e.qty}x ${esc(e.optionLabel)}`).join(", ")}
+          In receipt: ${cartEntries.map(({ entry }) => item.tab === "service" ? `${entry.qty}x` : `${entry.qty}x ${esc(entry.optionLabel)}`).join(", ")}
         </div>
       ` : "";
 
@@ -1831,7 +1860,9 @@
             <button
               type="button"
               class="opt-pill ${activeOpt && activeOpt.key === o.key ? "active" : ""}"
-              onclick="selectPill('${item.id}', '${o.key}')"
+              data-action="pill"
+              data-id="${item.id}"
+              data-opt="${o.key}"
             >${esc(o.label)}</button>
           `).join("")}
         </div>
@@ -1856,8 +1887,9 @@
               <button
                 type="button"
                 class="step-btn plus-btn"
-                onpointerdown="startHold('${item.id}', 1)"
-                onclick="stopHold();addEntryQty('${item.id}')"
+                data-action="step"
+                data-id="${item.id}"
+                data-dir="1"
               >+</button>
               <input
                 id="inp-${item.id}"
@@ -1865,17 +1897,15 @@
                 type="text"
                 inputmode="numeric"
                 placeholder="0"
+                data-id="${item.id}"
                 value="${esc(displayQty)}"
-                onfocus="onCounterFocus('${item.id}', this)"
-                oninput="onCounterTyped('${item.id}', this.value)"
-                onkeydown="onCounterKeydown(event, '${item.id}')"
-                onchange="onCounterCommit('${item.id}')"
               />
               <button
                 type="button"
                 class="step-btn minus-btn"
-                onpointerdown="startHold('${item.id}', -1)"
-                onclick="stopHold();minusEntryQty('${item.id}')"
+                data-action="step"
+                data-id="${item.id}"
+                data-dir="-1"
               >−</button>
             </div>
           </div>
@@ -1888,22 +1918,33 @@
       const resultsEl = document.getElementById("searchResults");
       if (!resultsEl) return;
 
-      const list = DEFAULT_ENTRIES.filter(e => e.tab === tab);
-      const filtered = list.filter(e =>
+      const trimmed = q.trim();
+      const lowerQuery = trimmed.toLowerCase();
+      const compactQuery = normalizeSearchKey(trimmed);
+
+      const filtered = ENTRIES_BY_TAB[tab].filter(e =>
         (secFilter === "ALL" || e.section === secFilter) &&
         (!onlyInCart || getTotalQtyForId(e.id) > 0) &&
-        matchesSearchQuery(e, q)
+        matchesSearchQuery(e, lowerQuery, compactQuery)
       );
-      const activeSecs = [...new Set(filtered.map(e => e.section))];
-      const hasOptionSelector = tab === "item";
-      const tabChoices = getTabOptionChoices(tab);
 
-      if (!activeSecs.length) {
+      if (!filtered.length) {
         resultsEl.innerHTML = `<div class="sec"><div style="padding:14px;color:var(--sub);">No matching entries found.</div></div>`;
         return;
       }
 
-      resultsEl.innerHTML = activeSecs.map(s => {
+      const bySection = new Map();
+      for (let i = 0; i < filtered.length; i++) {
+        const item = filtered[i];
+        if (!bySection.has(item.section)) bySection.set(item.section, []);
+        bySection.get(item.section).push(item);
+      }
+
+      const hasOptionSelector = tab === "item";
+      const tabChoices = getTabOptionChoices(tab);
+      const htmlParts = [];
+
+      for (const [s, secItems] of bySection.entries()) {
         const cleanSec = cleanCategoryLabel(s);
         const curSecForm = sectionForms[secKey(tab, s)] || "";
         const bulkControl = hasOptionSelector ? `
@@ -1913,93 +1954,71 @@
               <button
                 type="button"
                 class="seg-btn ${curSecForm === c.key ? "active" : ""}"
-                onclick="applySectionForm('${tab}', '${esc(s)}', '${curSecForm === c.key ? "" : c.key}')"
+                data-action="sec-opt"
+                data-sec="${esc(s)}"
+                data-opt="${c.key}"
+                data-active="${curSecForm === c.key ? "1" : "0"}"
               >${esc(c.label)}</button>
             `).join("")}
           </div>
         ` : "";
 
-        const secItems = filtered.filter(e => e.section === s);
-        const mainItems = secItems.filter(e => !e.group);
+        const mainItems = [];
         const subGroups = [];
-        const seenGroups = new Set();
+        const groupMap = new Map();
 
-        for (const e of secItems) {
-          if (!e.group) continue;
-          if (!seenGroups.has(e.group)) {
-            seenGroups.add(e.group);
-            subGroups.push({
-              groupKey: e.group,
-              label: cleanCategoryLabel(e.groupLabel || e.group.toUpperCase()),
-              items: []
-            });
+        for (let i = 0; i < secItems.length; i++) {
+          const e = secItems[i];
+          if (!e.group) {
+            mainItems.push(e);
+          } else {
+            let grp = groupMap.get(e.group);
+            if (!grp) {
+              grp = {
+                groupKey: e.group,
+                label: cleanCategoryLabel(e.groupLabel || e.group.toUpperCase()),
+                items: []
+              };
+              groupMap.set(e.group, grp);
+              subGroups.push(grp);
+            }
+            grp.items.push(e);
           }
-          subGroups.find(g => g.groupKey === e.group).items.push(e);
         }
 
-        const mainBoxHtml = mainItems.length ? `
-          <div class="sec">
-            <div class="sec-head">
-              <span>${esc(cleanSec)}</span>
-              ${bulkControl}
+        if (mainItems.length) {
+          htmlParts.push(`
+            <div class="sec">
+              <div class="sec-head">
+                <span>${esc(cleanSec)}</span>
+                ${bulkControl}
+              </div>
+              <div class="store-grid">${mainItems.map(renderEntryCard).join("")}</div>
             </div>
-            <div class="store-grid">
-              ${mainItems.map(renderEntryCard).join("")}
+          `);
+        }
+
+        for (let i = 0; i < subGroups.length; i++) {
+          const grp = subGroups[i];
+          htmlParts.push(`
+            <div class="sec">
+              <div class="sec-head">
+                <span>${esc(grp.label)}</span>
+                ${!mainItems.length && i === 0 ? bulkControl : ""}
+              </div>
+              <div class="store-grid">${grp.items.map(renderEntryCard).join("")}</div>
             </div>
-          </div>
-        ` : "";
-
-        const subBoxesHtml = subGroups.map((grp, idx) => `
-          <div class="sec">
-            <div class="sec-head">
-              <span>${esc(grp.label)}</span>
-              ${!mainItems.length && idx === 0 ? bulkControl : ""}
-            </div>
-            <div class="store-grid">
-              ${grp.items.map(renderEntryCard).join("")}
-            </div>
-          </div>
-        `).join("");
-
-        return mainBoxHtml + subBoxesHtml;
-      }).join("");
-    }
-
-    function onSearchInput(el) {
-      q = el.value;
-      const clearBtn = document.getElementById("searchClearBtn");
-      if (clearBtn) clearBtn.classList.toggle("visible", q.length > 0);
-      renderSearchResults();
-    }
-
-    function clearSearch() {
-      q = "";
-      const input = document.getElementById("searchInput");
-      if (input) {
-        input.value = "";
-        input.focus();
+          `);
+        }
       }
-      const clearBtn = document.getElementById("searchClearBtn");
-      if (clearBtn) clearBtn.classList.remove("visible");
-      renderSearchResults();
-    }
 
-    function toggleInReceiptFilter() {
-      onlyInCart = !onlyInCart;
-      renderMain();
-    }
-
-    function selectCategoryChip(cat) {
-      secFilter = cat;
-      renderMain();
+      resultsEl.innerHTML = htmlParts.join("");
     }
 
     function renderMain() {
-      const main = document.getElementById("main");
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
 
-      const list = DEFAULT_ENTRIES.filter(e => e.tab === tab);
-      const secs = [...new Set(list.map(e => e.section))];
+      const secs = SECTIONS_BY_TAB[tab];
       const hasOptionSelector = tab === "item" || tab === "wood";
       const tabChoices = getTabOptionChoices(tab);
       const curAllForm = allTabForms[tab] || "";
@@ -2012,7 +2031,9 @@
             <button
               type="button"
               class="seg-btn ${curAllForm === c.key ? "active" : ""}"
-              onclick="applyAllTabForm('${tab}', '${curAllForm === c.key ? "" : c.key}')"
+              data-action="all-opt"
+              data-opt="${c.key}"
+              data-active="${curAllForm === c.key ? "1" : "0"}"
             >${esc(c.label)}</button>
           `).join("")}
         </div>
@@ -2020,21 +2041,21 @@
 
       const chipsHtml = secs.length > 1 ? `
         <div class="chip-row">
-          <button type="button" class="cat-chip ${secFilter === "ALL" ? "active" : ""}" onclick="selectCategoryChip('ALL')">All</button>
+          <button type="button" class="cat-chip ${secFilter === "ALL" ? "active" : ""}" data-action="chip" data-sec="ALL">All</button>
           ${secs.map(s => `
-            <button type="button" class="cat-chip ${secFilter === s ? "active" : ""}" onclick="selectCategoryChip('${esc(s)}')">${esc(cleanCategoryLabel(s))}</button>
+            <button type="button" class="cat-chip ${secFilter === s ? "active" : ""}" data-action="chip" data-sec="${esc(s)}">${esc(cleanCategoryLabel(s))}</button>
           `).join("")}
         </div>
       ` : "";
 
-      main.innerHTML = `
+      elMain.innerHTML = `
         <div class="controls-panel">
           <div class="bar">
             <div class="search-wrap">
-              <input id="searchInput" type="text" placeholder="Search starting letter..." value="${esc(q)}" oninput="onSearchInput(this)" />
-              <button type="button" id="searchClearBtn" class="search-clear ${q.length > 0 ? "visible" : ""}" aria-label="Clear search" onclick="clearSearch()">✕</button>
+              <input id="searchInput" type="text" placeholder="Search starting letter..." value="${esc(q)}" />
+              <button type="button" id="searchClearBtn" class="search-clear ${q.length > 0 ? "visible" : ""}" aria-label="Clear search">✕</button>
             </div>
-            <button type="button" class="seg-btn cart-filter ${onlyInCart ? "active" : ""}" onclick="toggleInReceiptFilter()">In Receipt Only</button>
+            <button type="button" class="seg-btn cart-filter ${onlyInCart ? "active" : ""}" id="inReceiptBtn">In Receipt Only</button>
           </div>
           ${allTabStrip ? `<div class="bulk-strip">${allTabStrip}</div>` : ""}
           ${chipsHtml}
@@ -2042,24 +2063,44 @@
         <div id="searchResults"></div>
       `;
 
+      document.getElementById("searchInput").addEventListener("input", e => {
+        q = e.target.value;
+        document.getElementById("searchClearBtn").classList.toggle("visible", q.length > 0);
+        renderSearchResults();
+      });
+
+      document.getElementById("searchClearBtn").addEventListener("click", () => {
+        q = "";
+        const input = document.getElementById("searchInput");
+        input.value = "";
+        input.focus();
+        document.getElementById("searchClearBtn").classList.remove("visible");
+        renderSearchResults();
+      });
+
+      document.getElementById("inReceiptBtn").addEventListener("click", () => {
+        onlyInCart = !onlyInCart;
+        renderMain();
+      });
+
       renderSearchResults();
     }
 
     function renderPopup() {
-      const box = document.getElementById("addedList");
+      popupDirty = false;
       const items = Object.entries(added);
       let total = 0;
 
       if (!items.length) {
-        box.innerHTML = `<div style="font-size:1rem;color:var(--sub);">No items yet. Select an option and tap + to add.</div>`;
+        elAddedList.innerHTML = `<div style="font-size:1rem;color:var(--sub);">No items yet. Select an option and tap + to add.</div>`;
       } else {
-        box.innerHTML = items.map(([cartKey, entry]) => {
+        elAddedList.innerHTML = items.map(([cartKey, entry]) => {
           const line = entry.unitPrice * entry.qty;
           total += line;
           const item = ENTRY_BY_ID[entry.id];
-          const opts = getAvailableOptions(item);
+          const opts = item ? item._options : [];
           const swapSelectHtml = (entry.tab === "item" || entry.tab === "wood") && opts.length > 1 ? `
-            <select class="receipt-opt-select" onchange="swapReceiptOption('${esc(cartKey)}', this.value)">
+            <select class="receipt-opt-select" data-cart-key="${esc(cartKey)}">
               ${opts.map(o => `<option value="${o.key}" ${o.key === entry.optionKey ? "selected" : ""}>${esc(o.label)} (${fmt(o.price)})</option>`).join("")}
             </select>
           ` : `<span style="color:var(--sub);font-size:0.84rem;">${entry.tab === "service" ? "Service" : esc(entry.optionLabel)}</span>`;
@@ -2072,16 +2113,16 @@
                 ${swapSelectHtml}
               </div>
               <div class="receipt-controls">
-                <button type="button" class="mini-step-btn" onclick="adjustReceiptQty('${esc(cartKey)}', -1)">−</button>
-                <button type="button" class="mini-step-btn" style="color:var(--green);" onclick="adjustReceiptQty('${esc(cartKey)}', 1)">+</button>
-                <button type="button" class="rm-btn" onclick="removeAdded('${esc(cartKey)}')">✕</button>
+                <button type="button" class="mini-step-btn" data-rc-action="dec" data-cart-key="${esc(cartKey)}">−</button>
+                <button type="button" class="mini-step-btn" style="color:var(--green);" data-rc-action="inc" data-cart-key="${esc(cartKey)}">+</button>
+                <button type="button" class="rm-btn" data-rc-action="rm" data-cart-key="${esc(cartKey)}">✕</button>
               </div>
             </div>
           `;
         }).join("");
       }
 
-      document.getElementById("popupTotal").textContent = fmt(total);
+      elPopupTotal.textContent = fmt(total);
     }
 
     function fallbackCopyText(text) {
@@ -2105,7 +2146,8 @@
       const groups = new Map();
       let total = 0;
 
-      for (const entry of entries) {
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
         const line = entry.unitPrice * entry.qty;
         total += line;
         const key = entry.tag || "";
@@ -2130,19 +2172,94 @@
     }
 
     function showToast(msg, isWarn = false) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.className = isWarn ? "toast warn" : "toast";
-      t.style.display = "block";
+      elToast.textContent = msg;
+      elToast.className = isWarn ? "toast warn" : "toast";
+      elToast.style.display = "block";
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { t.style.display = "none"; }, 1300);
+      showToast._t = setTimeout(() => { elToast.style.display = "none"; }, 1300);
     }
 
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
+    // Delegated UI listeners
+    document.getElementById("navTabs").addEventListener("click", e => {
+      const btn = e.target.closest(".tab");
+      if (btn && btn.dataset.tab) setTab(btn.dataset.tab);
+    });
+
+    document.getElementById("openGuideBtn").addEventListener("click", openGuideModal);
+    document.getElementById("closeGuideBtn").addEventListener("click", closeGuideModal);
+    elGuideModal.addEventListener("click", e => { if (e.target === elGuideModal) closeGuideModal(); });
+
+    elHeaderAddBtn.addEventListener("click", openPopup);
+    document.getElementById("stickyReceiptBtn").addEventListener("click", openPopup);
+    document.getElementById("closeCalcBtn").addEventListener("click", closePopup);
+    elCalcModal.addEventListener("click", e => { if (e.target === elCalcModal) closePopup(); });
+
+    document.getElementById("stickyCopyBtn").addEventListener("click", copyDiscord);
+    document.getElementById("modalCopyBtn").addEventListener("click", copyDiscord);
+    document.getElementById("modalClearBtn").addEventListener("click", clearAll);
+
+    elMain.addEventListener("pointerdown", e => {
+      const btn = e.target.closest("button[data-action='step']");
+      if (!btn) return;
+      startHold(btn.dataset.id, Number(btn.dataset.dir));
+    });
+
+    elMain.addEventListener("click", e => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      if (action === "pill") selectPill(btn.dataset.id, btn.dataset.opt);
+      else if (action === "step") {
+        stopHold();
+        const id = btn.dataset.id;
+        if (Number(btn.dataset.dir) > 0) addEntryQty(id);
+        else minusEntryQty(id);
+      } else if (action === "chip") {
+        secFilter = btn.dataset.sec;
+        renderMain();
+      } else if (action === "all-opt") {
+        const nextOpt = btn.dataset.active === "1" ? "" : btn.dataset.opt;
+        applyAllTabForm(tab, nextOpt);
+      } else if (action === "sec-opt") {
+        const nextOpt = btn.dataset.active === "1" ? "" : btn.dataset.opt;
+        applySectionForm(tab, btn.dataset.sec, nextOpt);
+      }
+    });
+
+    elMain.addEventListener("focusin", e => {
+      const inp = e.target.closest(".count-input");
+      if (inp) onCounterFocus(inp.dataset.id, inp);
+    });
+
+    elMain.addEventListener("input", e => {
+      const inp = e.target.closest(".count-input");
+      if (inp) onCounterTyped(inp.dataset.id, inp.value);
+    });
+
+    elMain.addEventListener("keydown", e => {
+      const inp = e.target.closest(".count-input");
+      if (inp) onCounterKeydown(e, inp.dataset.id);
+    });
+
+    elMain.addEventListener("change", e => {
+      const inp = e.target.closest(".count-input");
+      if (inp) onCounterCommit(inp.dataset.id);
+    });
+
+    elAddedList.addEventListener("click", e => {
+      const btn = e.target.closest("button[data-rc-action]");
+      if (!btn) return;
+      const key = btn.dataset.cartKey;
+      const act = btn.dataset.rcAction;
+      if (act === "dec") adjustReceiptQty(key, -1);
+      else if (act === "inc") adjustReceiptQty(key, 1);
+      else if (act === "rm") removeAdded(key);
+    });
+
+    elAddedList.addEventListener("change", e => {
+      const sel = e.target.closest("select.receipt-opt-select");
+      if (sel) swapReceiptOption(sel.dataset.cartKey, sel.value);
+    });
 
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") {
@@ -2151,10 +2268,35 @@
       }
     });
 
+    // Optional offline cache when served over HTTP/HTTPS (safe no-op on file://)
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      const swCode = `
+        const CACHE = "lt2-calc-v1";
+        self.addEventListener("install", e => {
+          e.waitUntil(caches.open(CACHE).then(c => c.addAll([self.registration.scope])).catch(() => {}));
+          self.skipWaiting();
+        });
+        self.addEventListener("fetch", e => {
+          if (e.request.method !== "GET") return;
+          e.respondWith(
+            caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
+              const copy = res.clone();
+              caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+              return res;
+            }).catch(() => cached))
+          );
+        });
+      `;
+      try {
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (_) {}
+    }
+
     loadState();
     updateHeaderBadge();
     renderMain();
-    renderPopup();
   </script>
 </body>
 </html>
