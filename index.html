@@ -304,9 +304,9 @@
 
       <div class="kbd-section">Counter (Mouse Hover or Keyboard Focus)</div>
       <div class="kbd-grid">
-        <div><kbd>+</kbd> / <kbd>=</kbd> or <kbd>-</kbd></div><div>Add / subtract 1 (<kbd>Shift</kbd> for ±5)</div>
+        <div><kbd>+</kbd> / <kbd>=</kbd> or <kbd>-</kbd></div><div>Add / subtract 1 (or save typed count with <kbd>+</kbd>)</div>
         <div><kbd>↑</kbd> / <kbd>↓</kbd></div><div>Step quantity by 1 in input (<kbd>Shift</kbd> for ±5)</div>
-        <div><kbd>Enter</kbd></div><div>Save quantity &amp; focus search</div>
+        <div><kbd>Enter</kbd></div><div>Save typed quantity to receipt</div>
       </div>
 
       <div class="kbd-section">Receipt &amp; Help</div>
@@ -626,6 +626,7 @@
     let tab = "wood", q = "", secFilter = "ALL", onlyCart = false;
     let hoveredCardId = null;
     let rcSelectedIdx = -1;
+    const draftQty = Object.create(null);
 
     try {
       if (localStorage.getItem(HW_KEYS_KEY) === "1") {
@@ -708,19 +709,61 @@
         !!(cmp && item._cmp.startsWith(cmp));
     };
 
+    function syncCardDom(id, qty) {
+      const inp = document.getElementById("q-" + id);
+      if (inp) inp.value = qty > 0 ? String(qty) : "";
+      const card = document.getElementById("c-" + id);
+      if (card) {
+        const tot = itemTotalQty(id);
+        card.classList.toggle("in-cart", tot > 0);
+        const info = card.querySelector(".card-info");
+        if (info) {
+          let badge = info.querySelector(".in-badge");
+          if (tot > 0) {
+            if (!badge) {
+              badge = document.createElement("div");
+              badge.className = "in-badge";
+              info.appendChild(badge);
+            }
+            badge.textContent = `In receipt: ${tot}x`;
+          } else if (badge) {
+            badge.remove();
+          }
+        }
+      }
+    }
+
     function setQty(id, qty) {
       const item = BY_ID[id];
       const opt = item && activeOpt(item);
       if (!opt) return;
       const key = `${id}::${opt.key}`;
+      delete draftQty[id];
       if (qty > 0) added[key] = { id, name: item.name, tab: item.tab, optionKey: opt.key, optionLabel: opt.label, tag: opt.tag, unitPrice: opt.price, qty };
       else delete added[key];
       save();
       updateSummary();
-      const inp = document.getElementById("q-" + id);
-      if (inp) inp.value = qty > 0 ? String(qty) : "";
-      const card = document.getElementById("c-" + id);
-      if (card) card.classList.toggle("in-cart", itemTotalQty(id) > 0);
+      syncCardDom(id, qty);
+    }
+
+    function parseDraftValue(raw) {
+      const digits = String(raw ?? "").replace(/\D/g, "");
+      if (!digits) return null;
+      return parseInt(digits, 10) || 0;
+    }
+
+    function saveDraftToReceipt(id, rawValue, notify = true) {
+      const parsed = parseDraftValue(rawValue);
+      if (parsed === null) {
+        delete draftQty[id];
+        const item = BY_ID[id];
+        const opt = item && activeOpt(item);
+        const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
+        syncCardDom(id, cur);
+        return;
+      }
+      setQty(id, parsed);
+      if (notify) toast(parsed > 0 ? `Saved ${parsed}x to receipt` : "Removed from receipt");
     }
 
     function updateSummary() {
@@ -736,6 +779,7 @@
       const opt = activeOpt(item);
       const imgUrl = getImgUrl(item, opt);
       const curQty = opt ? (added[`${item.id}::${opt.key}`]?.qty || 0) : 0;
+      const shownQty = Object.prototype.hasOwnProperty.call(draftQty, item.id) ? draftQty[item.id] : (curQty > 0 ? String(curQty) : "");
       const tot = itemTotalQty(item.id);
       const pills = item._opts.length > 1
         ? `<div class="pills">${item._opts.map(o => `<button type="button" data-pill="${item.id}" data-k="${o.key}" class="${opt?.key === o.key ? "active" : ""}">${esc(o.label)}</button>`).join("")}</div>`
@@ -744,7 +788,7 @@
       return `
         <div id="c-${item.id}" data-card="${item.id}" class="card${tot > 0 ? " in-cart" : ""}">
           ${woodTag}
-          <div>
+          <div class="card-info">
             <div class="img-box">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(item.name)}" width="84" height="84" loading="lazy" decoding="async" />` : ""}</div>
             <div class="name">${esc(item.name)}</div>
             <div class="price">${opt ? fmt(opt.price) : "$0"}</div>
@@ -754,7 +798,7 @@
             ${pills}
             <div class="qty-row">
               <button type="button" class="green-btn" data-step="${item.id}" data-d="1">+</button>
-              <input id="q-${item.id}" type="text" inputmode="numeric" placeholder="0" data-inp="${item.id}" value="${curQty > 0 ? curQty : ""}" />
+              <input id="q-${item.id}" type="text" inputmode="numeric" placeholder="0" data-inp="${item.id}" value="${esc(shownQty)}" />
               <button type="button" class="red-btn" data-step="${item.id}" data-d="-1">−</button>
             </div>
           </div>
@@ -919,21 +963,60 @@
       if (card) hoveredCardId = card.dataset.card;
     });
 
+    document.getElementById("main").addEventListener("pointerdown", e => {
+      const inp = e.target.closest("input[data-inp]");
+      if (!inp) return;
+      const id = inp.dataset.inp;
+      delete draftQty[id];
+      inp.value = "";
+      const item = BY_ID[id];
+      const opt = item && activeOpt(item);
+      if (opt) {
+        const key = `${id}::${opt.key}`;
+        if (added[key]) {
+          delete added[key];
+          save();
+          updateSummary();
+          const card = document.getElementById("c-" + id);
+          if (card) {
+            const tot = itemTotalQty(id);
+            card.classList.toggle("in-cart", tot > 0);
+            const badge = card.querySelector(".in-badge");
+            if (tot > 0 && badge) badge.textContent = `In receipt: ${tot}x`;
+            else if (badge) badge.remove();
+          }
+        }
+      }
+    });
+
     document.getElementById("main").addEventListener("click", e => {
       const b = e.target.closest("button");
       if (!b) return;
       if (b.dataset.pill) { forms[b.dataset.pill] = b.dataset.k; save(); renderList(); }
       else if (b.dataset.step) {
-        const opt = activeOpt(BY_ID[b.dataset.step]);
-        const cur = opt ? (added[`${b.dataset.step}::${opt.key}`]?.qty || 0) : 0;
-        setQty(b.dataset.step, Math.max(0, cur + +b.dataset.d));
+        const id = b.dataset.step;
+        const d = +b.dataset.d;
+        const inp = document.getElementById("q-" + id);
+        if (d > 0 && inp && Object.prototype.hasOwnProperty.call(draftQty, id)) {
+          saveDraftToReceipt(id, inp.value, true);
+          return;
+        }
+        const opt = activeOpt(BY_ID[id]);
+        const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
+        setQty(id, Math.max(0, cur + d));
       } else if (b.dataset.chip) { secFilter = b.dataset.chip; renderMain(); }
     });
 
-    const commitQty = e => {
+    document.getElementById("main").addEventListener("input", e => {
       const inp = e.target.closest("input[data-inp]");
-      if (inp) setQty(inp.dataset.inp, parseInt(inp.value.replace(/\D/g, ""), 10) || 0);
-    };
+      if (!inp) return;
+      const id = inp.dataset.inp;
+      const cleaned = inp.value.replace(/\D/g, "");
+      if (inp.value !== cleaned) inp.value = cleaned;
+      if (cleaned === "") delete draftQty[id];
+      else draftQty[id] = cleaned;
+    });
+
     document.getElementById("main").addEventListener("keydown", e => {
       const inp = e.target.closest("input[data-inp]");
       if (!inp) return;
@@ -946,12 +1029,20 @@
         setQty(id, Math.max(0, cur + (e.key === "ArrowUp" ? step : -step)));
       } else if (e.key === "Enter") {
         e.preventDefault();
-        commitQty(e);
-        const searchEl = document.getElementById("search");
-        if (searchEl) searchEl.focus();
+        saveDraftToReceipt(id, inp.value, true);
       }
     });
-    document.getElementById("main").addEventListener("change", commitQty);
+
+    document.getElementById("main").addEventListener("focusout", e => {
+      const inp = e.target.closest("input[data-inp]");
+      if (!inp) return;
+      const id = inp.dataset.inp;
+      delete draftQty[id];
+      const item = BY_ID[id];
+      const opt = item && activeOpt(item);
+      const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
+      inp.value = cur > 0 ? String(cur) : "";
+    });
 
     document.getElementById("receiptBtn").addEventListener("click", openRc);
     document.getElementById("stickyOpen").addEventListener("click", openRc);
