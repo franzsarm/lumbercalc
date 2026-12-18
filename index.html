@@ -970,6 +970,12 @@
     receiptModal.addEventListener("click", e => { if (e.target === receiptModal) closeRc(); });
     keysModal.addEventListener("click", e => { if (e.target === keysModal) closeKeys(); });
 
+    document.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse") {
+        setHwKeysUnlocked(true);
+      }
+    });
+
     document.getElementById("receiptList").addEventListener("click", e => {
       const row = e.target.closest("[data-rc-idx]");
       if (row) rcSelectedIdx = +row.dataset.rcIdx;
