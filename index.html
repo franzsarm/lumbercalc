@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" style="background:#000;color:#f2f6fc;">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -95,12 +95,7 @@
       align-items: center;
       justify-content: center;
     }
-    .img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
+    .img-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .name { font-weight: 800; font-size: 0.96rem; }
     .meta { font-size: 0.78rem; color: #94a3b8; }
     .price { font-size: 1.1rem; font-weight: 800; color: #4ade80; }
@@ -169,7 +164,7 @@
     }
   </style>
 </head>
-<body style="background:#000;color:#f2f6fc;">
+<body>
   <header>
     <div class="row" id="tabs">
       <strong>LT2</strong>
@@ -177,9 +172,7 @@
       <button type="button" class="tab" data-tab="item">Item</button>
       <button type="button" class="tab" data-tab="service">Service</button>
     </div>
-    <div class="row">
-      <button type="button" class="green-btn" id="receiptBtn">Receipt (0)</button>
-    </div>
+    <button type="button" class="green-btn" id="receiptBtn">Receipt (0)</button>
   </header>
 
   <main id="main">Loading...</main>
@@ -218,13 +211,6 @@
   <script>
     const STORAGE_KEY = "lt2_calc_plain_v1";
 
-    // ADD YOUR IMAGE URLS HERE LATER
-    // Woods (single image, stays the same when switching cut):
-    //   "w-phantom": "https://example.com/phantom.png",
-    // Items (changes when switching Gift / Box / Loose):
-    //   "i-fire-axe": { gift: "url-gift.png", boxed: "url-box.png", loose: "url-loose.png" },
-    // Services (optional single image):
-    //   "s-shop": "https://example.com/shop.png",
     const IMAGES = {
       "w-phantom": "Image/phantom.png","w-sinister": "Image/sinister.png","w-spook": "Image/spook.png","w-bluespruce": "Image/bluespruce.png",
       "w-maple": "Image/maple.png","w-palm": "Image/palm.png","w-snowglow": "Image/snowglow.png","w-cavecrawler": "Image/cavecrawler.png",
@@ -236,25 +222,12 @@
       "i-candycane-axe": { gift: "Image/candycaneaxegift.png", boxed: "Image/candycaneaxebox.png", loose: "Image/candycaneaxe.png" },
       "i-chicken-axe": { gift: "Image/chickenaxegift.png", boxed: "Image/chickenaxebox.png", loose: "Image/chickenaxe.png" },
       "i-gingerbread-axe": { gift: "Image/gingerbreadaxegift.png", boxed: "Image/gingerbreadaxebox.png", loose: "Image/gingerbreadaxe.png" },
-      "i-rusty-axe": { gift: "Image/rustyaxegift.png", boxed: "Image/rustyaxebox.png", loose: "Image/rustyaxe.png" },
+      "i-rusty-axe": { gift: "Image/rustyaxegift.png", boxed: "Image/rustyaxebox.png", loose: "Image/rustyaxe.png" }
     };
 
     const BULK_CYCLES = {
-      wood: {
-        prefix: "Cut Switch",
-        options: [
-          { key: "cut1x1", label: "1x1cut TL" },
-          { key: "uncut", label: "Uncut TL" }
-        ]
-      },
-      item: {
-        prefix: "Form Switch",
-        options: [
-          { key: "gift", label: "Gift" },
-          { key: "boxed", label: "Box" },
-          { key: "loose", label: "Loose" }
-        ]
-      }
+      wood: { prefix: "Cut Switch", options: [{ key: "cut1x1", label: "1x1cut TL" }, { key: "uncut", label: "Uncut TL" }] },
+      item: { prefix: "Form Switch", options: [{ key: "gift", label: "Gift" }, { key: "boxed", label: "Box" }, { key: "loose", label: "Loose" }] }
     };
 
     const SEARCH_ALIASES = {
@@ -331,17 +304,17 @@
       { id: "i-candy-candy", tab: "item", section: "CANDY", name: "Candybag", giftPrice: null, boxedPrice: 60000, loosePrice: 0 },
       { id: "i-candy-purple", tab: "item", section: "CANDY", name: "Purple Candybag", giftPrice: null, boxedPrice: 60000, loosePrice: 0 },
       { id: "i-candy-green", tab: "item", section: "CANDY", name: "Green Candybag", giftPrice: null, boxedPrice: 60000, loosePrice: 0 },
-      { id: "i-candy-pink", tab: "item", section: "CANDY", group: "unlabeled-candy", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(pink)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
+      { id: "i-candy-pink", tab: "item", section: "CANDY", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(pink)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
       { id: "i-candy-blue", tab: "item", section: "CANDY", name: "Blue Candybag", giftPrice: null, boxedPrice: 60000, loosePrice: 0 },
-      { id: "i-candy-blueunlabeled", tab: "item", section: "CANDY", group: "unlabeled-candy", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(blue)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
+      { id: "i-candy-blueunlabeled", tab: "item", section: "CANDY", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(blue)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
       { id: "i-candy-gold", tab: "item", section: "CANDY", name: "Gold Candybag", giftPrice: null, boxedPrice: 60000, loosePrice: 0 },
-      { id: "i-candy-goldunlabeled", tab: "item", section: "CANDY", group: "unlabeled-candy", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(gold)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
+      { id: "i-candy-goldunlabeled", tab: "item", section: "CANDY", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(gold)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
       { id: "i-candy-crimson", tab: "item", section: "CANDY", name: "Crimson Candybag", giftPrice: null, boxedPrice: 60000, loosePrice: 0 },
-      { id: "i-candy-crimsonunlabeled", tab: "item", section: "CANDY", group: "unlabeled-candy", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(crimson)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
+      { id: "i-candy-crimsonunlabeled", tab: "item", section: "CANDY", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(crimson)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
       { id: "i-candy-white", tab: "item", section: "CANDY", name: "White Candybag", giftPrice: null, boxedPrice: 60000, loosePrice: 0 },
-      { id: "i-candy-whiteunlabeled", tab: "item", section: "CANDY", group: "unlabeled-candy", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(white)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
+      { id: "i-candy-whiteunlabeled", tab: "item", section: "CANDY", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(white)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
       { id: "i-candy-black", tab: "item", section: "CANDY", name: "Black Candybag", giftPrice: null, boxedPrice: 75000, loosePrice: 0 },
-      { id: "i-candy-blackunlabeled", tab: "item", section: "CANDY", group: "unlabeled-candy", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(black)", giftPrice: null, boxedPrice: null, loosePrice: 1000000 },
+      { id: "i-candy-blackunlabeled", tab: "item", section: "CANDY", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(black)", giftPrice: null, boxedPrice: null, loosePrice: 1000000 },
 
       { id: "i-cane-red", tab: "item", section: "CANDY CANES", name: "Red Candycane", giftPrice: 100000, boxedPrice: 70000, loosePrice: 10000 },
       { id: "i-cane-green", tab: "item", section: "CANDY CANES", name: "Green Candycane", giftPrice: 100000, boxedPrice: 70000, loosePrice: 10000 },
@@ -437,13 +410,13 @@
       { id: "i-snowmobile", tab: "item", section: "VEHICLES", name: "Snowmobile", giftPrice: 550000, boxedPrice: 250000, loosePrice: 150000 },
       { id: "i-atv", tab: "item", section: "VEHICLES", name: "ATV", giftPrice: 600000, boxedPrice: 300000, loosePrice: 200000 },
       { id: "i-car-seat", tab: "item", section: "VEHICLES", name: "Car Seat", giftPrice: 100000, boxedPrice: 50000, loosePrice: 25000 },
-      { id: "i-pink-utility", tab: "item", section: "VEHICLES", group: "pink-vehicles", groupLabel: "PINK VEHICLES", name: "Pink Utility", giftPrice: null, boxedPrice: null, loosePrice: 50000 },
-      { id: "i-pink-utilityxl", tab: "item", section: "VEHICLES", group: "pink-vehicles", groupLabel: "PINK VEHICLES", name: "Pink Utility(XL)", giftPrice: null, boxedPrice: null, loosePrice: 100000 },
-      { id: "i-pink-trailer", tab: "item", section: "VEHICLES", group: "pink-vehicles", groupLabel: "PINK VEHICLES", name: "Pink Trailer", giftPrice: null, boxedPrice: null, loosePrice: 75000 },
-      { id: "i-pink-trailerxl", tab: "item", section: "VEHICLES", group: "pink-vehicles", groupLabel: "PINK VEHICLES", name: "Pink Trailer(XL)", giftPrice: null, boxedPrice: null, loosePrice: 150000 },
-      { id: "i-pink-truck", tab: "item", section: "VEHICLES", group: "pink-vehicles", groupLabel: "PINK VEHICLES", name: "Pink Truck", giftPrice: null, boxedPrice: null, loosePrice: 350000 },
-      { id: "i-pink-snowmobile", tab: "item", section: "VEHICLES", group: "pink-vehicles", groupLabel: "PINK VEHICLES", name: "Pink Snowmobile", giftPrice: null, boxedPrice: null, loosePrice: 500000 },
-      { id: "i-pink-atv", tab: "item", section: "VEHICLES", group: "pink-vehicles", groupLabel: "PINK VEHICLES", name: "Pink ATV", giftPrice: null, boxedPrice: null, loosePrice: 500000 },
+      { id: "i-pink-utility", tab: "item", section: "VEHICLES", groupLabel: "PINK VEHICLES", name: "Pink Utility", giftPrice: null, boxedPrice: null, loosePrice: 50000 },
+      { id: "i-pink-utilityxl", tab: "item", section: "VEHICLES", groupLabel: "PINK VEHICLES", name: "Pink Utility(XL)", giftPrice: null, boxedPrice: null, loosePrice: 100000 },
+      { id: "i-pink-trailer", tab: "item", section: "VEHICLES", groupLabel: "PINK VEHICLES", name: "Pink Trailer", giftPrice: null, boxedPrice: null, loosePrice: 75000 },
+      { id: "i-pink-trailerxl", tab: "item", section: "VEHICLES", groupLabel: "PINK VEHICLES", name: "Pink Trailer(XL)", giftPrice: null, boxedPrice: null, loosePrice: 150000 },
+      { id: "i-pink-truck", tab: "item", section: "VEHICLES", groupLabel: "PINK VEHICLES", name: "Pink Truck", giftPrice: null, boxedPrice: null, loosePrice: 350000 },
+      { id: "i-pink-snowmobile", tab: "item", section: "VEHICLES", groupLabel: "PINK VEHICLES", name: "Pink Snowmobile", giftPrice: null, boxedPrice: null, loosePrice: 500000 },
+      { id: "i-pink-atv", tab: "item", section: "VEHICLES", groupLabel: "PINK VEHICLES", name: "Pink ATV", giftPrice: null, boxedPrice: null, loosePrice: 500000 },
 
       { id: "i-magenta-lights", tab: "item", section: "MISCELLANEOUS", name: "Magenta Lights", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-pink-wire", tab: "item", section: "MISCELLANEOUS", name: "Pink Wire", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
@@ -485,17 +458,14 @@
       return "$" + n.toLocaleString();
     };
 
-    function getImgUrl(item, opt) {
+    const getImgUrl = (item, opt) => {
       const entry = IMAGES[item.id];
       if (!entry) return "";
       if (typeof entry === "string") return entry;
-      // For items, switch image based on active option (gift / boxed / loose)
-      if (item.tab === "item" && opt) return entry[opt.key] || "";
-      // For woods (and others), stay the same regardless of cut option
-      return entry.default || "";
-    }
+      return item.tab === "item" && opt ? (entry[opt.key] || "") : (entry.default || "");
+    };
 
-    function getOpts(item) {
+    const getOpts = item => {
       if (item.tab === "wood") {
         const o = [];
         if (item.cut1x1 != null) o.push({ key: "cut1x1", label: "1x1cut TL", tag: "__1x1cut__", price: +item.cut1x1 || 0 });
@@ -510,7 +480,7 @@
         return o;
       }
       return [{ key: "service", label: "Service", tag: "", price: +item.price || 0 }];
-    }
+    };
 
     const BY_ID = Object.create(null);
     const BY_TAB = { wood: [], item: [], service: [] };
@@ -532,17 +502,14 @@
     let added = Object.create(null);
     let forms = Object.create(null);
     let bulkIdx = { wood: 0, item: 0 };
-    let tab = "wood";
-    let q = "";
-    let secFilter = "ALL";
-    let onlyCart = false;
+    let tab = "wood", q = "", secFilter = "ALL", onlyCart = false;
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (saved) {
-        if (saved.added) added = saved.added;
-        if (saved.forms) forms = saved.forms;
-        if (saved.bulkIdx) bulkIdx = { ...bulkIdx, ...saved.bulkIdx };
+        added = saved.added || added;
+        forms = saved.forms || forms;
+        bulkIdx = { ...bulkIdx, ...(saved.bulkIdx || {}) };
         if (["wood", "item", "service"].includes(saved.tab)) tab = saved.tab;
       }
     } catch (_) {}
@@ -552,44 +519,28 @@
     };
 
     const activeOpt = item => item._optMap[forms[item.id]] || item._opts[0] || null;
-
-    function currentBulkOption(targetTab) {
-      const cfg = BULK_CYCLES[targetTab];
-      if (!cfg || !cfg.options.length) return null;
-      const idx = typeof bulkIdx[targetTab] === "number" ? bulkIdx[targetTab] % cfg.options.length : 0;
-      return cfg.options[idx];
-    }
+    const currentBulkOption = t => BULK_CYCLES[t]?.options[(bulkIdx[t] || 0) % BULK_CYCLES[t].options.length] || null;
 
     function applyBulkOption(targetTab) {
       const cfg = BULK_CYCLES[targetTab];
-      if (!cfg || !cfg.options.length) return;
-      const curIdx = typeof bulkIdx[targetTab] === "number" ? bulkIdx[targetTab] : 0;
-      const nextIdx = (curIdx + 1) % cfg.options.length;
-      bulkIdx[targetTab] = nextIdx;
-      const chosen = cfg.options[nextIdx];
-
+      if (!cfg) return;
+      bulkIdx[targetTab] = ((bulkIdx[targetTab] || 0) + 1) % cfg.options.length;
+      const chosen = cfg.options[bulkIdx[targetTab]];
       for (const item of BY_TAB[targetTab]) {
-        // Only apply to items with 2 or more options; single-option items (e.g. Loose-only) stay as-is
-        if (item._opts.length >= 2 && item._optMap[chosen.key]) {
-          forms[item.id] = chosen.key;
-        }
+        if (item._opts.length >= 2 && item._optMap[chosen.key]) forms[item.id] = chosen.key;
       }
       save();
       renderMain();
       toast(`${cfg.prefix}: ${chosen.label}`);
     }
 
-    const itemTotalQty = id => {
-      let n = 0;
-      for (const e of Object.values(added)) if (e.id === id) n += e.qty;
-      return n;
-    };
+    const itemTotalQty = id => Object.values(added).reduce((n, e) => n + (e.id === id ? e.qty : 0), 0);
 
     const matches = (item, low, cmp) => {
       if (!low && !cmp) return true;
-      if (cmp) for (const [ak, set] of ALIASES) if (ak && ak.startsWith(cmp) && set.has(item.id)) return true;
-      if (low && (item._low.startsWith(low) || item._tagLow.startsWith(low) || item._grpLow.startsWith(low))) return true;
-      return !!(cmp && item._cmp.startsWith(cmp));
+      if (cmp && ALIASES.some(([ak, set]) => ak.startsWith(cmp) && set.has(item.id))) return true;
+      return (low && (item._low.startsWith(low) || item._tagLow.startsWith(low) || item._grpLow.startsWith(low))) ||
+        !!(cmp && item._cmp.startsWith(cmp));
     };
 
     function setQty(id, qty) {
@@ -597,11 +548,8 @@
       const opt = item && activeOpt(item);
       if (!opt) return;
       const key = `${id}::${opt.key}`;
-      if (qty > 0) {
-        added[key] = { id, name: item.name, tab: item.tab, optionKey: opt.key, optionLabel: opt.label, tag: opt.tag, unitPrice: opt.price, qty };
-      } else {
-        delete added[key];
-      }
+      if (qty > 0) added[key] = { id, name: item.name, tab: item.tab, optionKey: opt.key, optionLabel: opt.label, tag: opt.tag, unitPrice: opt.price, qty };
+      else delete added[key];
       save();
       updateSummary();
       const inp = document.getElementById("q-" + id);
@@ -614,8 +562,7 @@
       let total = 0, units = 0, lines = 0;
       for (const e of Object.values(added)) { total += e.unitPrice * e.qty; units += e.qty; lines++; }
       document.getElementById("receiptBtn").textContent = lines ? `Receipt (${lines}) • ${fmt(total)}` : "Receipt (0)";
-      const st = document.getElementById("sticky");
-      st.classList.toggle("show", lines > 0);
+      document.getElementById("sticky").classList.toggle("show", lines > 0);
       document.getElementById("stickyMeta").textContent = `${units} units (${lines} lines)`;
       document.getElementById("stickyTotal").textContent = fmt(total);
     }
@@ -625,15 +572,15 @@
       const imgUrl = getImgUrl(item, opt);
       const curQty = opt ? (added[`${item.id}::${opt.key}`]?.qty || 0) : 0;
       const tot = itemTotalQty(item.id);
-      const pills = item._opts.length > 1 ? `
-        <div class="pills">${item._opts.map(o => `<button type="button" data-pill="${item.id}" data-k="${o.key}" class="${opt && opt.key === o.key ? "active" : ""}">${esc(o.label)}</button>`).join("")}</div>
-      ` : "";
+      const pills = item._opts.length > 1
+        ? `<div class="pills">${item._opts.map(o => `<button type="button" data-pill="${item.id}" data-k="${o.key}" class="${opt?.key === o.key ? "active" : ""}">${esc(o.label)}</button>`).join("")}</div>`
+        : "";
       return `
         <div id="c-${item.id}" class="card${tot > 0 ? " in-cart" : ""}">
           <div>
-            <div class="img-box">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(item.name)}" loading="lazy" />` : ""}</div>
+            <div class="img-box">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(item.name)}" width="84" height="84" loading="lazy" decoding="async" />` : ""}</div>
             <div class="name">${esc(item.name)}</div>
-            <div class="meta">${item.tag ? esc(item.tag) : esc(item.section)}</div>
+            <div class="meta">${esc(item.tag || item.section)}</div>
             <div class="price">${opt ? fmt(opt.price) : "$0"}</div>
             ${tot > 0 ? `<div class="in-badge">In receipt: ${tot}x</div>` : ""}
           </div>
@@ -652,8 +599,7 @@
     function renderList() {
       const box = document.getElementById("list");
       if (!box) return;
-      const low = q.trim().toLowerCase();
-      const cmp = norm(q.trim());
+      const low = q.trim().toLowerCase(), cmp = norm(q.trim());
       const items = BY_TAB[tab].filter(e =>
         (secFilter === "ALL" || e.section === secFilter) &&
         (!onlyCart || itemTotalQty(e.id) > 0) &&
@@ -679,17 +625,11 @@
 
     function renderMain() {
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      const cfg = BULK_CYCLES[tab];
-      const chosen = currentBulkOption(tab);
-      const bulkBtn = cfg && chosen ? `
-        <button type="button" id="bulkBtn">${esc(cfg.prefix)}: ${esc(chosen.label)}</button>
-      ` : "";
-      const chips = SECS[tab].length > 1 ? `
-        <div class="row">
-          <button type="button" data-chip="ALL" class="${secFilter === "ALL" ? "active" : ""}">All</button>
-          ${SECS[tab].map(s => `<button type="button" data-chip="${esc(s)}" class="${secFilter === s ? "active" : ""}">${esc(s)}</button>`).join("")}
-        </div>
-      ` : "";
+      const cfg = BULK_CYCLES[tab], chosen = currentBulkOption(tab);
+      const bulkBtn = cfg && chosen ? `<button type="button" id="bulkBtn">${esc(cfg.prefix)}: ${esc(chosen.label)}</button>` : "";
+      const chips = SECS[tab].length > 1
+        ? `<div class="row"><button type="button" data-chip="ALL" class="${secFilter === "ALL" ? "active" : ""}">All</button>${SECS[tab].map(s => `<button type="button" data-chip="${esc(s)}" class="${secFilter === s ? "active" : ""}">${esc(s)}</button>`).join("")}</div>`
+        : "";
       document.getElementById("main").innerHTML = `
         <div class="panel">
           <div class="row">
@@ -711,34 +651,24 @@
       const box = document.getElementById("receiptList");
       const entries = Object.entries(added);
       let total = 0;
-      if (!entries.length) {
-        box.innerHTML = `<div style="color:#94a3b8;">No items yet.</div>`;
-      } else {
-        box.innerHTML = entries.map(([k, e]) => {
-          const line = e.unitPrice * e.qty;
-          total += line;
-          const opts = BY_ID[e.id]?._opts || [];
-          const sel = opts.length > 1 ? `
-            <select data-swap="${esc(k)}">
-              ${opts.map(o => `<option value="${o.key}" ${o.key === e.optionKey ? "selected" : ""}>${esc(o.label)} (${fmt(o.price)})</option>`).join("")}
-            </select>
-          ` : `<span class="meta">${esc(e.optionLabel)}</span>`;
-          return `
-            <div class="rc-item">
-              <div>
-                <strong>${e.qty}x ${esc(e.name.toLowerCase())}</strong>
-                <div class="price">${fmt(line)}</div>
-                ${sel}
-              </div>
-              <div class="row">
-                <button type="button" data-rc="dec" data-k="${esc(k)}">−</button>
-                <button type="button" data-rc="inc" data-k="${esc(k)}">+</button>
-                <button type="button" class="red-btn" data-rc="rm" data-k="${esc(k)}">✕</button>
-              </div>
+      box.innerHTML = entries.length ? entries.map(([k, e]) => {
+        const line = e.unitPrice * e.qty;
+        total += line;
+        const opts = BY_ID[e.id]?._opts || [];
+        const sel = opts.length > 1
+          ? `<select data-swap="${esc(k)}">${opts.map(o => `<option value="${o.key}" ${o.key === e.optionKey ? "selected" : ""}>${esc(o.label)} (${fmt(o.price)})</option>`).join("")}</select>`
+          : `<span class="meta">${esc(e.optionLabel)}</span>`;
+        return `
+          <div class="rc-item">
+            <div><strong>${e.qty}x ${esc(e.name.toLowerCase())}</strong><div class="price">${fmt(line)}</div>${sel}</div>
+            <div class="row">
+              <button type="button" data-rc="dec" data-k="${esc(k)}">−</button>
+              <button type="button" data-rc="inc" data-k="${esc(k)}">+</button>
+              <button type="button" class="red-btn" data-rc="rm" data-k="${esc(k)}">✕</button>
             </div>
-          `;
-        }).join("");
-      }
+          </div>
+        `;
+      }).join("") : `<div style="color:#94a3b8;">No items yet.</div>`;
       document.getElementById("receiptTotal").textContent = fmt(total);
     }
 
@@ -757,16 +687,7 @@
       const out = [];
       for (const [t, lines] of groups) { out.push(...lines); if (t) out.push(t); }
       out.push(`-# total: ${fmt(total)}`);
-      const text = out.join("\n");
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).catch(() => {});
-      else {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch (_) {}
-        ta.remove();
-      }
+      navigator.clipboard?.writeText(out.join("\n")).catch(() => {});
       toast("Copied");
     }
 
@@ -777,6 +698,8 @@
       clearTimeout(toast._t);
       toast._t = setTimeout(() => { t.style.display = "none"; }, 1200);
     }
+
+    const refreshAll = () => { save(); updateSummary(); renderReceipt(); renderList(); };
 
     document.getElementById("tabs").addEventListener("click", e => {
       const b = e.target.closest(".tab");
@@ -791,33 +714,20 @@
     document.getElementById("main").addEventListener("click", e => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.dataset.pill) {
-        forms[b.dataset.pill] = b.dataset.k;
-        save();
-        renderList();
-      } else if (b.dataset.step) {
-        const id = b.dataset.step;
-        const d = +b.dataset.d;
-        const opt = activeOpt(BY_ID[id]);
-        const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
-        setQty(id, Math.max(0, cur + d));
-      } else if (b.dataset.chip) {
-        secFilter = b.dataset.chip;
-        renderMain();
-      }
+      if (b.dataset.pill) { forms[b.dataset.pill] = b.dataset.k; save(); renderList(); }
+      else if (b.dataset.step) {
+        const opt = activeOpt(BY_ID[b.dataset.step]);
+        const cur = opt ? (added[`${b.dataset.step}::${opt.key}`]?.qty || 0) : 0;
+        setQty(b.dataset.step, Math.max(0, cur + +b.dataset.d));
+      } else if (b.dataset.chip) { secFilter = b.dataset.chip; renderMain(); }
     });
 
-    document.getElementById("main").addEventListener("keydown", e => {
-      const inp = e.target.closest("input[data-inp]");
-      if (inp && e.key === "Enter") {
-        setQty(inp.dataset.inp, parseInt(inp.value.replace(/\D/g, ""), 10) || 0);
-      }
-    });
-
-    document.getElementById("main").addEventListener("change", e => {
+    const commitQty = e => {
       const inp = e.target.closest("input[data-inp]");
       if (inp) setQty(inp.dataset.inp, parseInt(inp.value.replace(/\D/g, ""), 10) || 0);
-    });
+    };
+    document.getElementById("main").addEventListener("keydown", e => { if (e.key === "Enter") commitQty(e); });
+    document.getElementById("main").addEventListener("change", commitQty);
 
     const openRc = () => { renderReceipt(); document.getElementById("receiptModal").classList.add("open"); };
     const closeRc = () => document.getElementById("receiptModal").classList.remove("open");
@@ -826,52 +736,34 @@
     document.getElementById("closeReceipt").addEventListener("click", closeRc);
     document.getElementById("stickyCopy").addEventListener("click", copyReceipt);
     document.getElementById("copyBtn").addEventListener("click", copyReceipt);
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      added = Object.create(null);
-      save();
-      updateSummary();
-      renderReceipt();
-      renderList();
-    });
+    document.getElementById("clearBtn").addEventListener("click", () => { added = Object.create(null); refreshAll(); });
 
     document.getElementById("receiptList").addEventListener("click", e => {
       const b = e.target.closest("button[data-rc]");
-      if (!b) return;
-      const k = b.dataset.k;
-      const cur = added[k];
-      if (!cur) return;
+      if (!b || !added[b.dataset.k]) return;
+      const k = b.dataset.k, cur = added[k];
       if (b.dataset.rc === "rm") delete added[k];
       else {
         const next = cur.qty + (b.dataset.rc === "inc" ? 1 : -1);
-        if (next <= 0) delete added[k];
-        else cur.qty = next;
+        next <= 0 ? delete added[k] : (cur.qty = next);
       }
-      save();
-      updateSummary();
-      renderReceipt();
-      renderList();
+      refreshAll();
     });
 
     document.getElementById("receiptList").addEventListener("change", e => {
       const sel = e.target.closest("select[data-swap]");
-      if (!sel) return;
-      const oldK = sel.dataset.swap;
-      const cur = added[oldK];
-      const opt = cur && BY_ID[cur.id]?._optMap[sel.value];
+      if (!sel || !added[sel.dataset.swap]) return;
+      const oldK = sel.dataset.swap, cur = added[oldK];
+      const opt = BY_ID[cur.id]?._optMap[sel.value];
       if (!opt) return;
       delete added[oldK];
       const newK = `${cur.id}::${opt.key}`;
-      added[newK] = {
-        id: cur.id, name: cur.name, tab: cur.tab,
-        optionKey: opt.key, optionLabel: opt.label, tag: opt.tag,
-        unitPrice: opt.price, qty: (added[newK]?.qty || 0) + cur.qty
-      };
+      added[newK] = { id: cur.id, name: cur.name, tab: cur.tab, optionKey: opt.key, optionLabel: opt.label, tag: opt.tag, unitPrice: opt.price, qty: (added[newK]?.qty || 0) + cur.qty };
       forms[cur.id] = opt.key;
-      save();
-      updateSummary();
-      renderReceipt();
-      renderList();
+      refreshAll();
     });
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
 
     updateSummary();
     renderMain();
