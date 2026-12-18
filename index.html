@@ -72,6 +72,7 @@
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     .card {
+      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -83,6 +84,19 @@
       text-align: center;
     }
     .card.in-cart { border-color: #22c55e; }
+    .wood-tag {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: #10192b;
+      border: 1px solid #243656;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
     .img-box {
       width: 84px;
       height: 84px;
@@ -102,8 +116,30 @@
     .in-badge { font-size: 0.75rem; color: #86efac; }
     .pills { display: flex; gap: 4px; }
     .pills button { flex: 1; padding: 4px; min-height: 30px; font-size: 0.76rem; }
-    .qty-row { display: flex; gap: 4px; }
-    .qty-row input { width: 100%; min-width: 0; text-align: center; font-weight: 800; background: #000; }
+    .qty-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .qty-row button {
+      width: 100%;
+      min-height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+    }
+    .qty-row input {
+      width: 100%;
+      min-width: 0;
+      min-height: 38px;
+      padding: 0 4px;
+      text-align: center;
+      font-weight: 800;
+      background: #000;
+    }
     .sticky {
       position: fixed;
       left: 0; right: 0; bottom: 0;
@@ -575,18 +611,19 @@
       const pills = item._opts.length > 1
         ? `<div class="pills">${item._opts.map(o => `<button type="button" data-pill="${item.id}" data-k="${o.key}" class="${opt?.key === o.key ? "active" : ""}">${esc(o.label)}</button>`).join("")}</div>`
         : "";
+      const woodTag = item.tab === "wood" && item.tag ? `<span class="wood-tag">${esc(item.tag)}</span>` : "";
       return `
         <div id="c-${item.id}" class="card${tot > 0 ? " in-cart" : ""}">
+          ${woodTag}
           <div>
             <div class="img-box">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(item.name)}" width="84" height="84" loading="lazy" decoding="async" />` : ""}</div>
             <div class="name">${esc(item.name)}</div>
-            <div class="meta">${esc(item.tag || item.section)}</div>
             <div class="price">${opt ? fmt(opt.price) : "$0"}</div>
             ${tot > 0 ? `<div class="in-badge">In receipt: ${tot}x</div>` : ""}
           </div>
           <div>
             ${pills}
-            <div class="qty-row" style="margin-top:4px;">
+            <div class="qty-row">
               <button type="button" class="green-btn" data-step="${item.id}" data-d="1">+</button>
               <input id="q-${item.id}" type="text" inputmode="numeric" placeholder="0" data-inp="${item.id}" value="${curQty > 0 ? curQty : ""}" />
               <button type="button" class="red-btn" data-step="${item.id}" data-d="-1">−</button>
@@ -673,31 +710,32 @@
     }
 
     function copyReceipt() {
-  const entries = Object.values(added);
-  if (!entries.length) return toast("Nothing to copy");
+      const entries = Object.values(added);
+      if (!entries.length) return toast("Nothing to copy");
 
-  const groups = new Map();
-  let total = 0;
+      const groups = new Map();
+      let total = 0;
 
-  for (const e of entries) {
-    const line = e.unitPrice * e.qty;
-    total += line;
-    const label = e.optionLabel || e.tag || "";
-    const each = e.qty >= 2 ? ` (ea.${fmt(e.unitPrice).slice(1)})` : "";
-    if (!groups.has(label)) groups.set(label, []);
-    groups.get(label).push(`> ${e.qty}x ${e.name.toLowerCase()}${each} = ${fmt(line)}`);
-  }
+      for (const e of entries) {
+        const line = e.unitPrice * e.qty;
+        total += line;
+        const label = e.optionLabel || e.tag || "";
+        const each = e.qty >= 2 ? ` (ea.${fmt(e.unitPrice).slice(1)})` : "";
+        if (!groups.has(label)) groups.set(label, []);
+        groups.get(label).push(`> ${e.qty}x ${e.name.toLowerCase()}${each} = ${fmt(line)}`);
+      }
 
-  const out = ["**Receipt**"];
-  for (const [label, lines] of groups) {
-    out.push(...lines);
-    if (label) out.push(`__${label}__`);
-  }
-  out.push(`-# total: ${fmt(total)}`);
+      const out = ["**Receipt**"];
+      for (const [label, lines] of groups) {
+        out.push(...lines);
+        if (label) out.push(`__${label}__`);
+      }
+      out.push(`-# total: ${fmt(total)}`);
 
-  navigator.clipboard?.writeText(out.join("\n")).catch(() => {});
-  toast("Copied");
-}
+      navigator.clipboard?.writeText(out.join("\n")).catch(() => {});
+      toast("Copied");
+    }
+
     function toast(msg) {
       const t = document.getElementById("toast");
       t.textContent = msg;
