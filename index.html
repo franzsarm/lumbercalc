@@ -22,6 +22,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      flex-wrap: wrap;
       padding: 8px 10px;
       margin: 0 -10px 10px;
       background: #090d16;
@@ -39,6 +40,9 @@
     button.active { background: #1d4ed8; border-color: #60a5fa; }
     .green-btn { background: #22c55e; border-color: #22c55e; color: #05150b; }
     .red-btn { color: #f87171; }
+    @media (hover: none) and (pointer: coarse) {
+      body:not(.has-hw-keys) #keysBtn { display: none; }
+    }
     .panel {
       display: flex;
       flex-direction: column;
@@ -84,6 +88,7 @@
       text-align: center;
     }
     .card.in-cart { border-color: #22c55e; }
+    .card:focus-within { border-color: #60a5fa; }
     .wood-tag {
       position: absolute;
       top: 6px;
@@ -186,6 +191,35 @@
       border-radius: 6px;
       flex-wrap: wrap;
     }
+    .rc-item.selected { border-color: #60a5fa; }
+    .kbd-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      align-items: center;
+      font-size: 0.88rem;
+    }
+    .kbd-section {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #60a5fa;
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    kbd {
+      display: inline-block;
+      padding: 2px 6px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #f2f6fc;
+      background: #10192b;
+      border: 1px solid #334155;
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
     .toast {
       position: fixed;
       top: 54px;
@@ -208,7 +242,10 @@
       <button type="button" class="tab" data-tab="item">Item</button>
       <button type="button" class="tab" data-tab="service">Service</button>
     </div>
-    <button type="button" class="green-btn" id="receiptBtn">Receipt (0)</button>
+    <div class="row" id="headerControls">
+      <button type="button" id="keysBtn" title="Keyboard Shortcuts (?)">Keys</button>
+      <button type="button" class="green-btn" id="receiptBtn">Receipt (0)</button>
+    </div>
   </header>
 
   <main id="main">Loading...</main>
@@ -242,10 +279,56 @@
     </div>
   </div>
 
+  <div class="modal-bg" id="keysModal">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <strong>Keyboard &amp; Mouse Shortcuts</strong>
+        <button type="button" id="closeKeys">✕</button>
+      </div>
+
+      <div class="kbd-section">Navigation &amp; Search</div>
+      <div class="kbd-grid">
+        <div><kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd></div><div>Focus search bar</div>
+        <div><kbd>Esc</kbd></div><div>Close modal, or clear &amp; blur search</div>
+        <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div><div>Switch to Wood / Item / Service</div>
+        <div><kbd>[</kbd> / <kbd>]</kbd></div><div>Previous / next section filter</div>
+      </div>
+
+      <div class="kbd-section">Forms &amp; Filters</div>
+      <div class="kbd-grid">
+        <div><kbd>F</kbd></div><div>Cycle Cut Switch / Form Switch</div>
+        <div><kbd>G</kbd> / <kbd>B</kbd> / <kbd>L</kbd></div><div>Jump to Gift / Box / Loose (Item tab)</div>
+        <div><kbd>A</kbd></div><div>Toggle Show All (Item tab)</div>
+        <div><kbd>I</kbd></div><div>Toggle In Receipt filter</div>
+      </div>
+
+      <div class="kbd-section">Counter (Mouse Hover or Keyboard Focus)</div>
+      <div class="kbd-grid">
+        <div><kbd>+</kbd> / <kbd>=</kbd> or <kbd>-</kbd></div><div>Add / subtract 1 (<kbd>Shift</kbd> for ±5)</div>
+        <div><kbd>↑</kbd> / <kbd>↓</kbd></div><div>Step quantity by 1 in input (<kbd>Shift</kbd> for ±5)</div>
+        <div><kbd>Enter</kbd></div><div>Save quantity &amp; focus search</div>
+      </div>
+
+      <div class="kbd-section">Receipt &amp; Help</div>
+      <div class="kbd-grid">
+        <div><kbd>R</kbd></div><div>Open / close Receipt modal</div>
+        <div><kbd>C</kbd></div><div>Copy receipt to clipboard</div>
+        <div><kbd>Shift</kbd>+<kbd>Backspace</kbd></div><div>Clear receipt</div>
+        <div><kbd>?</kbd></div><div>Open / close this guide</div>
+      </div>
+
+      <div class="meta">Receipt modal: <kbd>↑</kbd>/<kbd>↓</kbd> selects a row, <kbd>+</kbd>/<kbd>-</kbd> adjusts quantity, <kbd>Delete</kbd> removes the row.</div>
+      <div class="row" style="justify-content:flex-end;">
+        <button type="button" id="hideKeysBtn">Hide Keys on Touch</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast">Copied</div>
 
   <script>
-    const STORAGE_KEY = "lt2_calc_plain_v1";
+    const STORAGE_KEY = "lt2_calc_plain_v3";
+    const HW_KEYS_KEY = "lt2_hw_keys_seen";
 
     const IMAGES = {
       "w-phantom": "image/phantom.webp","w-sinister": "image/sinister.webp","w-spook": "image/spook.webp","w-bluespruce": "image/bluespruce.webp",
@@ -537,8 +620,26 @@
 
     let added = Object.create(null);
     let forms = Object.create(null);
-    let bulkIdx = { wood: 0, item: 0 };
+    let bulkIdx = { wood: 0, item: 2 };
+    let formFilterActive = { wood: false, item: true };
+    let showAllItems = false;
     let tab = "wood", q = "", secFilter = "ALL", onlyCart = false;
+    let hoveredCardId = null;
+    let rcSelectedIdx = -1;
+
+    try {
+      if (localStorage.getItem(HW_KEYS_KEY) === "1") {
+        document.body.classList.add("has-hw-keys");
+      }
+    } catch (_) {}
+
+    function setHwKeysUnlocked(unlocked) {
+      document.body.classList.toggle("has-hw-keys", unlocked);
+      try {
+        if (unlocked) localStorage.setItem(HW_KEYS_KEY, "1");
+        else localStorage.removeItem(HW_KEYS_KEY);
+      } catch (_) {}
+    }
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -546,28 +647,56 @@
         added = saved.added || added;
         forms = saved.forms || forms;
         bulkIdx = { ...bulkIdx, ...(saved.bulkIdx || {}) };
+        formFilterActive = { ...formFilterActive, ...(saved.formFilterActive || {}) };
+        showAllItems = !!saved.showAllItems;
         if (["wood", "item", "service"].includes(saved.tab)) tab = saved.tab;
       }
     } catch (_) {}
 
     const save = () => {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ added, forms, bulkIdx, tab })); } catch (_) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ added, forms, bulkIdx, formFilterActive, showAllItems, tab })); } catch (_) {}
     };
 
-    const activeOpt = item => item._optMap[forms[item.id]] || item._opts[0] || null;
+    const activeOpt = item => {
+      if (forms[item.id] && item._optMap[forms[item.id]]) return item._optMap[forms[item.id]];
+      if (item.tab === "item" && item._optMap.loose) return item._optMap.loose;
+      return item._opts[0] || null;
+    };
     const currentBulkOption = t => BULK_CYCLES[t]?.options[(bulkIdx[t] || 0) % BULK_CYCLES[t].options.length] || null;
 
-    function applyBulkOption(targetTab) {
+    const matchesFormFilter = item => {
+      if (item.tab !== "item" || showAllItems || !formFilterActive.item) return true;
+      const chosen = currentBulkOption("item");
+      if (!chosen) return true;
+      if (chosen.key === "boxed") return item.boxedPrice != null;
+      if (chosen.key === "gift") return item.giftPrice != null;
+      if (chosen.key === "loose") return item.loosePrice != null;
+      return true;
+    };
+
+    function applyBulkOption(targetTab, forcedIdx) {
       const cfg = BULK_CYCLES[targetTab];
       if (!cfg) return;
-      bulkIdx[targetTab] = ((bulkIdx[targetTab] || 0) + 1) % cfg.options.length;
+      bulkIdx[targetTab] = typeof forcedIdx === "number"
+        ? forcedIdx % cfg.options.length
+        : ((bulkIdx[targetTab] || 0) + 1) % cfg.options.length;
+      formFilterActive[targetTab] = true;
       const chosen = cfg.options[bulkIdx[targetTab]];
       for (const item of BY_TAB[targetTab]) {
         if (item._opts.length >= 2 && item._optMap[chosen.key]) forms[item.id] = chosen.key;
       }
       save();
+      renderHeaderControls();
       renderMain();
       toast(`${cfg.prefix}: ${chosen.label}`);
+    }
+
+    function toggleShowAllItems() {
+      showAllItems = !showAllItems;
+      save();
+      renderHeaderControls();
+      renderList();
+      toast(showAllItems ? "Showing all items" : "Form filter active");
     }
 
     const itemTotalQty = id => Object.values(added).reduce((n, e) => n + (e.id === id ? e.qty : 0), 0);
@@ -613,7 +742,7 @@
         : "";
       const woodTag = item.tab === "wood" && item.tag ? `<span class="wood-tag">${esc(item.tag)}</span>` : "";
       return `
-        <div id="c-${item.id}" class="card${tot > 0 ? " in-cart" : ""}">
+        <div id="c-${item.id}" data-card="${item.id}" class="card${tot > 0 ? " in-cart" : ""}">
           ${woodTag}
           <div>
             <div class="img-box">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(item.name)}" width="84" height="84" loading="lazy" decoding="async" />` : ""}</div>
@@ -640,6 +769,7 @@
       const items = BY_TAB[tab].filter(e =>
         (secFilter === "ALL" || e.section === secFilter) &&
         (!onlyCart || itemTotalQty(e.id) > 0) &&
+        matchesFormFilter(e) &&
         matches(e, low, cmp)
       );
       if (!items.length) {
@@ -660,18 +790,36 @@
       `).join("");
     }
 
+    function renderHeaderControls() {
+      const cfg = BULK_CYCLES[tab], chosen = currentBulkOption(tab);
+      const bulkBtn = cfg && chosen
+        ? `<button type="button" id="headerBulkBtn">${esc(cfg.prefix)}: ${esc(chosen.label)}</button>`
+        : "";
+      const showAllBtn = tab === "item"
+        ? `<button type="button" id="showAllBtn" class="${showAllItems ? "active" : ""}">Show All</button>`
+        : "";
+      const box = document.getElementById("headerControls");
+      const receiptBtn = document.getElementById("receiptBtn");
+      const keysBtn = document.getElementById("keysBtn");
+      box.innerHTML = `${bulkBtn}${showAllBtn}`;
+      box.appendChild(keysBtn);
+      box.appendChild(receiptBtn);
+      const hBulk = document.getElementById("headerBulkBtn");
+      if (hBulk) hBulk.addEventListener("click", () => applyBulkOption(tab));
+      const sAll = document.getElementById("showAllBtn");
+      if (sAll) sAll.addEventListener("click", toggleShowAllItems);
+    }
+
     function renderMain() {
       document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      const cfg = BULK_CYCLES[tab], chosen = currentBulkOption(tab);
-      const bulkBtn = cfg && chosen ? `<button type="button" id="bulkBtn">${esc(cfg.prefix)}: ${esc(chosen.label)}</button>` : "";
+      renderHeaderControls();
       const chips = SECS[tab].length > 1
         ? `<div class="row"><button type="button" data-chip="ALL" class="${secFilter === "ALL" ? "active" : ""}">All</button>${SECS[tab].map(s => `<button type="button" data-chip="${esc(s)}" class="${secFilter === s ? "active" : ""}">${esc(s)}</button>`).join("")}</div>`
         : "";
       document.getElementById("main").innerHTML = `
         <div class="panel">
           <div class="row">
-            <input id="search" type="text" placeholder="Search starting letter..." value="${esc(q)}" />
-            ${bulkBtn}
+            <input id="search" type="text" placeholder="Search starting letter... (Press /)" value="${esc(q)}" />
             <button type="button" id="onlyCartBtn" class="${onlyCart ? "active" : ""}">In Receipt</button>
           </div>
           ${chips}
@@ -679,7 +827,6 @@
         <div id="list"></div>
       `;
       document.getElementById("search").addEventListener("input", e => { q = e.target.value; renderList(); });
-      if (cfg && chosen) document.getElementById("bulkBtn").addEventListener("click", () => applyBulkOption(tab));
       document.getElementById("onlyCartBtn").addEventListener("click", () => { onlyCart = !onlyCart; renderMain(); });
       renderList();
     }
@@ -687,8 +834,9 @@
     function renderReceipt() {
       const box = document.getElementById("receiptList");
       const entries = Object.entries(added);
+      if (rcSelectedIdx >= entries.length) rcSelectedIdx = entries.length - 1;
       let total = 0;
-      box.innerHTML = entries.length ? entries.map(([k, e]) => {
+      box.innerHTML = entries.length ? entries.map(([k, e], idx) => {
         const line = e.unitPrice * e.qty;
         total += line;
         const opts = BY_ID[e.id]?._opts || [];
@@ -696,7 +844,7 @@
           ? `<select data-swap="${esc(k)}">${opts.map(o => `<option value="${o.key}" ${o.key === e.optionKey ? "selected" : ""}>${esc(o.label)} (${fmt(o.price)})</option>`).join("")}</select>`
           : `<span class="meta">${esc(e.optionLabel)}</span>`;
         return `
-          <div class="rc-item">
+          <div class="rc-item${idx === rcSelectedIdx ? " selected" : ""}" data-rc-idx="${idx}">
             <div><strong>${e.qty}x ${esc(e.name.toLowerCase())}</strong><div class="price">${fmt(line)}</div>${sel}</div>
             <div class="row">
               <button type="button" data-rc="dec" data-k="${esc(k)}">−</button>
@@ -745,15 +893,30 @@
     }
 
     const refreshAll = () => { save(); updateSummary(); renderReceipt(); renderList(); };
-
-    document.getElementById("tabs").addEventListener("click", e => {
-      const b = e.target.closest(".tab");
-      if (!b) return;
-      tab = b.dataset.tab;
+    const switchTab = t => {
+      if (!["wood", "item", "service"].includes(t)) return;
+      tab = t;
       secFilter = "ALL";
       onlyCart = false;
       save();
       renderMain();
+    };
+
+    const receiptModal = document.getElementById("receiptModal");
+    const keysModal = document.getElementById("keysModal");
+    const openRc = () => { rcSelectedIdx = Object.keys(added).length ? 0 : -1; renderReceipt(); receiptModal.classList.add("open"); };
+    const closeRc = () => receiptModal.classList.remove("open");
+    const openKeys = () => keysModal.classList.add("open");
+    const closeKeys = () => keysModal.classList.remove("open");
+
+    document.getElementById("tabs").addEventListener("click", e => {
+      const b = e.target.closest(".tab");
+      if (b) switchTab(b.dataset.tab);
+    });
+
+    document.getElementById("main").addEventListener("mouseover", e => {
+      const card = e.target.closest("[data-card]");
+      if (card) hoveredCardId = card.dataset.card;
     });
 
     document.getElementById("main").addEventListener("click", e => {
@@ -771,19 +934,45 @@
       const inp = e.target.closest("input[data-inp]");
       if (inp) setQty(inp.dataset.inp, parseInt(inp.value.replace(/\D/g, ""), 10) || 0);
     };
-    document.getElementById("main").addEventListener("keydown", e => { if (e.key === "Enter") commitQty(e); });
+    document.getElementById("main").addEventListener("keydown", e => {
+      const inp = e.target.closest("input[data-inp]");
+      if (!inp) return;
+      const id = inp.dataset.inp;
+      const opt = activeOpt(BY_ID[id]);
+      const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        const step = e.shiftKey ? 5 : 1;
+        setQty(id, Math.max(0, cur + (e.key === "ArrowUp" ? step : -step)));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        commitQty(e);
+        const searchEl = document.getElementById("search");
+        if (searchEl) searchEl.focus();
+      }
+    });
     document.getElementById("main").addEventListener("change", commitQty);
 
-    const openRc = () => { renderReceipt(); document.getElementById("receiptModal").classList.add("open"); };
-    const closeRc = () => document.getElementById("receiptModal").classList.remove("open");
     document.getElementById("receiptBtn").addEventListener("click", openRc);
     document.getElementById("stickyOpen").addEventListener("click", openRc);
     document.getElementById("closeReceipt").addEventListener("click", closeRc);
+    document.getElementById("keysBtn").addEventListener("click", openKeys);
+    document.getElementById("closeKeys").addEventListener("click", closeKeys);
+    document.getElementById("hideKeysBtn").addEventListener("click", () => {
+      setHwKeysUnlocked(false);
+      closeKeys();
+      toast("Keys hidden on touch");
+    });
     document.getElementById("stickyCopy").addEventListener("click", copyReceipt);
     document.getElementById("copyBtn").addEventListener("click", copyReceipt);
     document.getElementById("clearBtn").addEventListener("click", () => { added = Object.create(null); refreshAll(); });
 
+    receiptModal.addEventListener("click", e => { if (e.target === receiptModal) closeRc(); });
+    keysModal.addEventListener("click", e => { if (e.target === keysModal) closeKeys(); });
+
     document.getElementById("receiptList").addEventListener("click", e => {
+      const row = e.target.closest("[data-rc-idx]");
+      if (row) rcSelectedIdx = +row.dataset.rcIdx;
       const b = e.target.closest("button[data-rc]");
       if (!b || !added[b.dataset.k]) return;
       const k = b.dataset.k, cur = added[k];
@@ -806,6 +995,130 @@
       added[newK] = { id: cur.id, name: cur.name, tab: cur.tab, optionKey: opt.key, optionLabel: opt.label, tag: opt.tag, unitPrice: opt.price, qty: (added[newK]?.qty || 0) + cur.qty };
       forms[cur.id] = opt.key;
       refreshAll();
+    });
+
+    document.addEventListener("keydown", e => {
+      if (e.key && e.key !== "Unidentified") setHwKeysUnlocked(true);
+
+      const tag = e.target?.tagName;
+      const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable;
+      const rcOpen = receiptModal.classList.contains("open");
+      const kOpen = keysModal.classList.contains("open");
+      const key = e.key.toLowerCase();
+
+      if ((e.ctrlKey || e.metaKey) && key === "k") {
+        e.preventDefault();
+        closeRc(); closeKeys();
+        const s = document.getElementById("search");
+        if (s) { s.focus(); s.select(); }
+        return;
+      }
+
+      if (e.key === "Escape") {
+        if (kOpen) return closeKeys();
+        if (rcOpen) return closeRc();
+        const s = document.getElementById("search");
+        if (s && (document.activeElement === s || q)) {
+          q = "";
+          s.value = "";
+          s.blur();
+          renderList();
+        }
+        return;
+      }
+
+      if (rcOpen && !typing) {
+        const keys = Object.keys(added);
+        if (!keys.length) {
+          if (key === "r") closeRc();
+          return;
+        }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          rcSelectedIdx = e.key === "ArrowDown"
+            ? (rcSelectedIdx + 1) % keys.length
+            : (rcSelectedIdx - 1 + keys.length) % keys.length;
+          renderReceipt();
+          return;
+        }
+        const activeKey = keys[rcSelectedIdx >= 0 ? rcSelectedIdx : 0];
+        if ((e.key === "+" || e.key === "=") && added[activeKey]) {
+          e.preventDefault();
+          added[activeKey].qty += e.shiftKey ? 5 : 1;
+          refreshAll();
+          return;
+        }
+        if (e.key === "-" && added[activeKey]) {
+          e.preventDefault();
+          const next = added[activeKey].qty - (e.shiftKey ? 5 : 1);
+          next <= 0 ? delete added[activeKey] : (added[activeKey].qty = next);
+          refreshAll();
+          return;
+        }
+        if (e.key === "Delete" && added[activeKey]) {
+          e.preventDefault();
+          delete added[activeKey];
+          refreshAll();
+          return;
+        }
+      }
+
+      if (typing) return;
+
+      if (e.key === "/") {
+        e.preventDefault();
+        closeRc(); closeKeys();
+        const s = document.getElementById("search");
+        if (s) s.focus();
+      } else if (e.key === "?") {
+        e.preventDefault();
+        kOpen ? closeKeys() : (closeRc(), openKeys());
+      } else if (e.key === "1") {
+        switchTab("wood");
+      } else if (e.key === "2") {
+        switchTab("item");
+      } else if (e.key === "3") {
+        switchTab("service");
+      } else if (key === "f") {
+        if (BULK_CYCLES[tab]) applyBulkOption(tab);
+      } else if (tab === "item" && key === "g") {
+        applyBulkOption("item", 0);
+      } else if (tab === "item" && key === "b") {
+        applyBulkOption("item", 1);
+      } else if (tab === "item" && key === "l") {
+        applyBulkOption("item", 2);
+      } else if (tab === "item" && key === "a") {
+        toggleShowAllItems();
+      } else if (key === "i") {
+        onlyCart = !onlyCart;
+        renderMain();
+      } else if (key === "r") {
+        rcOpen ? closeRc() : (closeKeys(), openRc());
+      } else if (key === "c") {
+        copyReceipt();
+      } else if (e.shiftKey && (e.key === "Backspace" || e.key === "Delete")) {
+        e.preventDefault();
+        added = Object.create(null);
+        refreshAll();
+        toast("Receipt cleared");
+      } else if (e.key === "[" || e.key === "]") {
+        const list = ["ALL", ...SECS[tab]];
+        if (list.length > 1) {
+          const i = list.indexOf(secFilter);
+          secFilter = list[(i + (e.key === "]" ? 1 : -1) + list.length) % list.length];
+          renderMain();
+        }
+      } else if ((e.key === "+" || e.key === "=" || e.key === "-") && !rcOpen && !kOpen) {
+        const focusCard = document.activeElement?.closest?.("[data-card]")?.dataset.card;
+        const targetId = focusCard || hoveredCardId;
+        if (targetId && BY_ID[targetId]) {
+          e.preventDefault();
+          const opt = activeOpt(BY_ID[targetId]);
+          const cur = opt ? (added[`${targetId}::${opt.key}`]?.qty || 0) : 0;
+          const step = e.shiftKey ? 5 : 1;
+          setQty(targetId, Math.max(0, cur + (e.key === "-" ? -step : step)));
+        }
+      }
     });
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
