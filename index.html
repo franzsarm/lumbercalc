@@ -743,6 +743,7 @@
       else delete added[key];
       save();
       updateSummary();
+      if (document.getElementById("receiptModal")?.classList.contains("open")) renderReceipt();
       syncCardDom(id, qty);
     }
 
@@ -752,13 +753,13 @@
       return parseInt(digits, 10) || 0;
     }
 
-    function saveDraftToReceipt(id, rawValue, notify = true) {
+    function saveDraftToReceipt(id, rawValue, notify = false) {
       const parsed = parseDraftValue(rawValue);
+      delete draftQty[id];
+      const item = BY_ID[id];
+      const opt = item && activeOpt(item);
+      const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
       if (parsed === null) {
-        delete draftQty[id];
-        const item = BY_ID[id];
-        const opt = item && activeOpt(item);
-        const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
         syncCardDom(id, cur);
         return;
       }
@@ -963,30 +964,13 @@
       if (card) hoveredCardId = card.dataset.card;
     });
 
+    // Non-destructive tap: clear draft & blank the input visually without deleting receipt items.
     document.getElementById("main").addEventListener("pointerdown", e => {
       const inp = e.target.closest("input[data-inp]");
       if (!inp) return;
       const id = inp.dataset.inp;
       delete draftQty[id];
       inp.value = "";
-      const item = BY_ID[id];
-      const opt = item && activeOpt(item);
-      if (opt) {
-        const key = `${id}::${opt.key}`;
-        if (added[key]) {
-          delete added[key];
-          save();
-          updateSummary();
-          const card = document.getElementById("c-" + id);
-          if (card) {
-            const tot = itemTotalQty(id);
-            card.classList.toggle("in-cart", tot > 0);
-            const badge = card.querySelector(".in-badge");
-            if (tot > 0 && badge) badge.textContent = `In receipt: ${tot}x`;
-            else if (badge) badge.remove();
-          }
-        }
-      }
     });
 
     document.getElementById("main").addEventListener("click", e => {
@@ -1033,11 +1017,15 @@
       }
     });
 
+    // Unified blur commit: save typed draft if present, otherwise restore saved receipt count.
     document.getElementById("main").addEventListener("focusout", e => {
       const inp = e.target.closest("input[data-inp]");
       if (!inp) return;
       const id = inp.dataset.inp;
-      delete draftQty[id];
+      if (Object.prototype.hasOwnProperty.call(draftQty, id)) {
+        saveDraftToReceipt(id, inp.value, false);
+        return;
+      }
       const item = BY_ID[id];
       const opt = item && activeOpt(item);
       const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
