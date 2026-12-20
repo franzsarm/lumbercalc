@@ -39,6 +39,7 @@
     button { cursor: pointer; padding: 6px 10px; min-height: 34px; font-weight: 700; }
     button.active { background: #1d4ed8; border-color: #60a5fa; }
     .green-btn { background: #22c55e; border-color: #22c55e; color: #05150b; }
+    .amber-btn { background: #d97706; border-color: #f59e0b; color: #fff; }
     .red-btn { color: #f87171; }
     @media (hover: none) and (pointer: coarse) {
       body:not(.has-hw-keys) #keysBtn { display: none; }
@@ -102,6 +103,19 @@
       border-radius: 999px;
       line-height: 1.2;
     }
+    .custom-dot {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 2px 6px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #fde68a;
+      background: #451a03;
+      border: 1px solid #d97706;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
     .img-box {
       width: 84px;
       height: 84px;
@@ -118,6 +132,30 @@
     .name { font-weight: 800; font-size: 0.96rem; }
     .meta { font-size: 0.78rem; color: #94a3b8; }
     .price { font-size: 1.1rem; font-weight: 800; color: #4ade80; }
+    .price-edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .price-edit-row input {
+      width: 100%;
+      min-width: 0;
+      min-height: 30px;
+      padding: 2px 6px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fde68a;
+      background: #000;
+      border-color: #d97706;
+    }
+    .price-edit-row button {
+      min-height: 30px;
+      padding: 0 7px;
+      font-size: 0.82rem;
+    }
     .in-badge { font-size: 0.75rem; color: #86efac; }
     .pills { display: flex; gap: 4px; }
     .pills button { flex: 1; padding: 4px; min-height: 30px; font-size: 0.76rem; }
@@ -179,6 +217,18 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+    .modal input[type="text"],
+    .modal input[type="password"] {
+      width: 100%;
+      min-height: 38px;
+      padding: 6px 10px;
+      background: #000;
+    }
+    .auth-err {
+      font-size: 0.84rem;
+      color: #f87171;
+      min-height: 1.1em;
     }
     .rc-item {
       display: flex;
@@ -244,6 +294,7 @@
     </div>
     <div class="row" id="headerControls">
       <button type="button" id="keysBtn" title="Keyboard Shortcuts (?)">Keys</button>
+      <button type="button" id="authBtn">Login</button>
       <button type="button" class="green-btn" id="receiptBtn">Receipt (0)</button>
     </div>
   </header>
@@ -276,6 +327,16 @@
         <button type="button" class="green-btn" style="flex:1;" id="copyBtn">Copy</button>
         <button type="button" class="red-btn" style="flex:1;" id="clearBtn">Clear</button>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="authModal">
+    <div class="modal">
+      <div class="row" style="justify-content:space-between;">
+        <strong id="authTitle">Login</strong>
+        <button type="button" id="closeAuth">✕</button>
+      </div>
+      <div id="authContent"></div>
     </div>
   </div>
 
@@ -329,6 +390,8 @@
   <script>
     const STORAGE_KEY = "lt2_calc_plain_v3";
     const HW_KEYS_KEY = "lt2_hw_keys_seen";
+    const USERS_KEY = "lt2_users_v1";
+    const SESSION_KEY = "lt2_session_user_v1";
 
     const IMAGES = {
       "w-phantom": "image/phantom.webp","w-sinister": "image/sinister.webp","w-spook": "image/spook.webp","w-bluespruce": "image/bluespruce.webp",
@@ -577,6 +640,102 @@
       return "$" + n.toLocaleString();
     };
 
+    const parsePriceInput = raw => {
+      const s = String(raw ?? "").trim().toLowerCase().replace(/[$,\s]/g, "");
+      if (!s) return null;
+      const m = s.match(/^(\d+(?:\.\d+)?)(k|m)?$/);
+      if (!m) return null;
+      const val = parseFloat(m[1]);
+      if (!Number.isFinite(val)) return null;
+      const mult = m[2] === "m" ? 1e6 : m[2] === "k" ? 1e3 : 1;
+      return Math.max(0, Math.round(val * mult));
+    };
+
+    async function hashPassword(pw) {
+      if (window.crypto?.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      // Fallback for non-secure contexts (e.g. plain file://)
+      let h = 2166136261;
+      for (let i = 0; i < pw.length; i++) {
+        h ^= pw.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "fb_" + (h >>> 0).toString(16);
+    }
+
+    function loadUsers() {
+      try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}") || {}; }
+      catch (_) { return {}; }
+    }
+    function saveUsers(users) {
+      try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (_) {}
+    }
+
+    let currentUser = null;
+    let editPricesMode = false;
+    let authMode = "login";
+
+    try {
+      const u = localStorage.getItem(SESSION_KEY);
+      if (u && loadUsers()[u]) currentUser = u;
+    } catch (_) {}
+
+    function getUserPrices() {
+      if (!currentUser) return {};
+      const users = loadUsers();
+      return users[currentUser]?.prices || {};
+    }
+
+    function setUserPriceOverride(itemId, optKey, newPrice) {
+      if (!currentUser) return;
+      const users = loadUsers();
+      if (!users[currentUser]) return;
+      if (!users[currentUser].prices) users[currentUser].prices = {};
+      const k = `${itemId}::${optKey}`;
+      const baseOpt = BY_ID[itemId]?._optMap[optKey];
+      if (newPrice === null || (baseOpt && newPrice === baseOpt.defaultPrice)) {
+        delete users[currentUser].prices[k];
+      } else {
+        users[currentUser].prices[k] = newPrice;
+      }
+      saveUsers(users);
+      syncCartPrices();
+    }
+
+    function resetAllUserPrices() {
+      if (!currentUser) return;
+      const users = loadUsers();
+      if (!users[currentUser]) return;
+      users[currentUser].prices = {};
+      saveUsers(users);
+      syncCartPrices();
+      refreshAll();
+      toast("Prices reset to default");
+    }
+
+    function getEffectivePrice(itemId, opt) {
+      if (!opt) return 0;
+      const custom = getUserPrices()[`${itemId}::${opt.key}`];
+      return custom != null ? custom : opt.defaultPrice;
+    }
+
+    function isCustomPrice(itemId, opt) {
+      if (!currentUser || !opt) return false;
+      return Object.prototype.hasOwnProperty.call(getUserPrices(), `${itemId}::${opt.key}`);
+    }
+
+    function syncCartPrices() {
+      for (const e of Object.values(added)) {
+        const opt = BY_ID[e.id]?._optMap[e.optionKey];
+        if (opt) e.unitPrice = getEffectivePrice(e.id, opt);
+      }
+      save();
+      updateSummary();
+      if (document.getElementById("receiptModal")?.classList.contains("open")) renderReceipt();
+    }
+
     const getImgUrl = (item, opt) => {
       const entry = IMAGES[item.id];
       if (!entry) return "";
@@ -587,18 +746,18 @@
     const getOpts = item => {
       if (item.tab === "wood") {
         const o = [];
-        if (item.cut1x1 != null) o.push({ key: "cut1x1", label: "1x1cut TL", tag: "__1x1cut__", price: +item.cut1x1 || 0 });
-        if (item.uncut != null) o.push({ key: "uncut", label: "Uncut TL", tag: "__Uncut__", price: +item.uncut || 0 });
+        if (item.cut1x1 != null) o.push({ key: "cut1x1", label: "1x1cut TL", tag: "__1x1cut__", defaultPrice: +item.cut1x1 || 0 });
+        if (item.uncut != null) o.push({ key: "uncut", label: "Uncut TL", tag: "__Uncut__", defaultPrice: +item.uncut || 0 });
         return o;
       }
       if (item.tab === "item") {
         const o = [];
-        if (item.giftPrice != null) o.push({ key: "gift", label: "Gift", tag: "__Gift__", price: +item.giftPrice || 0 });
-        if (item.boxedPrice != null) o.push({ key: "boxed", label: "Box", tag: "__Boxed__", price: +item.boxedPrice || 0 });
-        if (item.loosePrice != null) o.push({ key: "loose", label: "Loose", tag: "__Loose__", price: +item.loosePrice || 0 });
+        if (item.giftPrice != null) o.push({ key: "gift", label: "Gift", tag: "__Gift__", defaultPrice: +item.giftPrice || 0 });
+        if (item.boxedPrice != null) o.push({ key: "boxed", label: "Box", tag: "__Boxed__", defaultPrice: +item.boxedPrice || 0 });
+        if (item.loosePrice != null) o.push({ key: "loose", label: "Loose", tag: "__Loose__", defaultPrice: +item.loosePrice || 0 });
         return o;
       }
-      return [{ key: "service", label: "Service", tag: "", price: +item.price || 0 }];
+      return [{ key: "service", label: "Service", tag: "", defaultPrice: +item.price || 0 }];
     };
 
     const BY_ID = Object.create(null);
@@ -739,7 +898,7 @@
       if (!opt) return;
       const key = `${id}::${opt.key}`;
       delete draftQty[id];
-      if (qty > 0) added[key] = { id, name: item.name, tab: item.tab, optionKey: opt.key, optionLabel: opt.label, tag: opt.tag, unitPrice: opt.price, qty };
+      if (qty > 0) added[key] = { id, name: item.name, tab: item.tab, optionKey: opt.key, optionLabel: opt.label, tag: opt.tag, unitPrice: getEffectivePrice(id, opt), qty };
       else delete added[key];
       save();
       updateSummary();
@@ -782,17 +941,28 @@
       const curQty = opt ? (added[`${item.id}::${opt.key}`]?.qty || 0) : 0;
       const shownQty = Object.prototype.hasOwnProperty.call(draftQty, item.id) ? draftQty[item.id] : (curQty > 0 ? String(curQty) : "");
       const tot = itemTotalQty(item.id);
+      const effPrice = opt ? getEffectivePrice(item.id, opt) : 0;
+      const isCustom = isCustomPrice(item.id, opt);
       const pills = item._opts.length > 1
         ? `<div class="pills">${item._opts.map(o => `<button type="button" data-pill="${item.id}" data-k="${o.key}" class="${opt?.key === o.key ? "active" : ""}">${esc(o.label)}</button>`).join("")}</div>`
         : "";
       const woodTag = item.tab === "wood" && item.tag ? `<span class="wood-tag">${esc(item.tag)}</span>` : "";
+      const customBadge = isCustom ? `<span class="custom-dot" title="Custom price">Edited</span>` : "";
+      const priceBlock = editPricesMode && currentUser && opt
+        ? `<div class="price-edit-row">
+             <input type="text" data-price-inp="${item.id}" data-opt="${opt.key}" value="${effPrice}" title="Type price (e.g. 500k, 1.5m, 25000)" />
+             ${isCustom ? `<button type="button" class="red-btn" data-price-reset="${item.id}" data-opt="${opt.key}" title="Reset to default (${fmt(opt.defaultPrice)})">↺</button>` : ""}
+           </div>`
+        : `<div class="price">${fmt(effPrice)}</div>`;
+
       return `
         <div id="c-${item.id}" data-card="${item.id}" class="card${tot > 0 ? " in-cart" : ""}">
+          ${customBadge}
           ${woodTag}
           <div class="card-info">
             <div class="img-box">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(item.name)}" width="84" height="84" loading="lazy" decoding="async" />` : ""}</div>
             <div class="name">${esc(item.name)}</div>
-            <div class="price">${opt ? fmt(opt.price) : "$0"}</div>
+            ${priceBlock}
             ${tot > 0 ? `<div class="in-badge">In receipt: ${tot}x</div>` : ""}
           </div>
           <div>
@@ -843,16 +1013,32 @@
       const showAllBtn = tab === "item"
         ? `<button type="button" id="showAllBtn" class="${showAllItems ? "active" : ""}">Show All</button>`
         : "";
+      const editPricesBtn = currentUser
+        ? `<button type="button" id="editPricesBtn" class="${editPricesMode ? "amber-btn" : ""}">${editPricesMode ? "Done Editing" : "Edit Prices"}</button>`
+        : "";
       const box = document.getElementById("headerControls");
       const receiptBtn = document.getElementById("receiptBtn");
       const keysBtn = document.getElementById("keysBtn");
-      box.innerHTML = `${bulkBtn}${showAllBtn}`;
+      const authBtn = document.getElementById("authBtn");
+      authBtn.textContent = currentUser ? currentUser : "Login";
+      authBtn.classList.toggle("active", !!currentUser);
+
+      box.innerHTML = `${bulkBtn}${showAllBtn}${editPricesBtn}`;
       box.appendChild(keysBtn);
+      box.appendChild(authBtn);
       box.appendChild(receiptBtn);
+
       const hBulk = document.getElementById("headerBulkBtn");
       if (hBulk) hBulk.addEventListener("click", () => applyBulkOption(tab));
       const sAll = document.getElementById("showAllBtn");
       if (sAll) sAll.addEventListener("click", toggleShowAllItems);
+      const eBtn = document.getElementById("editPricesBtn");
+      if (eBtn) eBtn.addEventListener("click", () => {
+        editPricesMode = !editPricesMode;
+        renderHeaderControls();
+        renderList();
+        toast(editPricesMode ? "Edit prices mode ON" : "Prices saved");
+      });
     }
 
     function renderMain() {
@@ -886,7 +1072,7 @@
         total += line;
         const opts = BY_ID[e.id]?._opts || [];
         const sel = opts.length > 1
-          ? `<select data-swap="${esc(k)}">${opts.map(o => `<option value="${o.key}" ${o.key === e.optionKey ? "selected" : ""}>${esc(o.label)} (${fmt(o.price)})</option>`).join("")}</select>`
+          ? `<select data-swap="${esc(k)}">${opts.map(o => `<option value="${o.key}" ${o.key === e.optionKey ? "selected" : ""}>${esc(o.label)} (${fmt(getEffectivePrice(e.id, o))})</option>`).join("")}</select>`
           : `<span class="meta">${esc(e.optionLabel)}</span>`;
         return `
           <div class="rc-item${idx === rcSelectedIdx ? " selected" : ""}" data-rc-idx="${idx}">
@@ -900,6 +1086,88 @@
         `;
       }).join("") : `<div style="color:#94a3b8;">No items yet.</div>`;
       document.getElementById("receiptTotal").textContent = fmt(total);
+    }
+
+    function renderAuthModal() {
+      const title = document.getElementById("authTitle");
+      const content = document.getElementById("authContent");
+      if (currentUser) {
+        const overrideCount = Object.keys(getUserPrices()).length;
+        title.textContent = "Account";
+        content.innerHTML = `
+          <div>Signed in as <strong>${esc(currentUser)}</strong></div>
+          <div class="meta">Custom prices saved: ${overrideCount}</div>
+          <div class="row">
+            <button type="button" class="amber-btn" style="flex:1;" id="authToggleEdit">${editPricesMode ? "Done Editing Prices" : "Edit Prices"}</button>
+            <button type="button" class="red-btn" style="flex:1;" id="authResetPrices">Reset All Prices</button>
+          </div>
+          <button type="button" id="authLogout">Log Out (use default prices)</button>
+        `;
+        document.getElementById("authToggleEdit").addEventListener("click", () => {
+          editPricesMode = !editPricesMode;
+          closeAuth();
+          renderHeaderControls();
+          renderList();
+        });
+        document.getElementById("authResetPrices").addEventListener("click", () => {
+          resetAllUserPrices();
+          renderAuthModal();
+        });
+        document.getElementById("authLogout").addEventListener("click", () => {
+          currentUser = null;
+          editPricesMode = false;
+          try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+          syncCartPrices();
+          closeAuth();
+          renderHeaderControls();
+          renderList();
+          toast("Logged out — using default prices");
+        });
+        return;
+      }
+
+      const isSignup = authMode === "signup";
+      title.textContent = isSignup ? "Create Account" : "Login";
+      content.innerHTML = `
+        <div class="meta">Log in to customize and save your own prices on this device. Guests see default prices.</div>
+        <div class="row">
+          <button type="button" id="modeLogin" class="${!isSignup ? "active" : ""}" style="flex:1;">Login</button>
+          <button type="button" id="modeSignup" class="${isSignup ? "active" : ""}" style="flex:1;">Create Account</button>
+        </div>
+        <input type="text" id="authUser" placeholder="Username" autocomplete="username" />
+        <input type="password" id="authPass" placeholder="Password" autocomplete="${isSignup ? "new-password" : "current-password"}" />
+        <div class="auth-err" id="authErr"></div>
+        <button type="button" class="green-btn" id="authSubmit">${isSignup ? "Create Account" : "Login"}</button>
+      `;
+      document.getElementById("modeLogin").addEventListener("click", () => { authMode = "login"; renderAuthModal(); });
+      document.getElementById("modeSignup").addEventListener("click", () => { authMode = "signup"; renderAuthModal(); });
+      const submit = async () => {
+        const u = document.getElementById("authUser").value.trim().toLowerCase();
+        const p = document.getElementById("authPass").value;
+        const err = document.getElementById("authErr");
+        if (!u || u.length < 2) { err.textContent = "Username must be at least 2 characters."; return; }
+        if (!p || p.length < 3) { err.textContent = "Password must be at least 3 characters."; return; }
+        const users = loadUsers();
+        const hash = await hashPassword(p);
+        if (isSignup) {
+          if (users[u]) { err.textContent = "That username already exists."; return; }
+          users[u] = { hash, prices: {} };
+          saveUsers(users);
+        } else {
+          if (!users[u] || users[u].hash !== hash) { err.textContent = "Invalid username or password."; return; }
+        }
+        currentUser = u;
+        try { localStorage.setItem(SESSION_KEY, u); } catch (_) {}
+        syncCartPrices();
+        closeAuth();
+        renderHeaderControls();
+        renderList();
+        toast(`Welcome, ${u}`);
+      };
+      document.getElementById("authSubmit").addEventListener("click", submit);
+      document.getElementById("authPass").addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
+      document.getElementById("authUser").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("authPass").focus(); });
+      setTimeout(() => document.getElementById("authUser")?.focus(), 0);
     }
 
     function copyReceipt() {
@@ -949,10 +1217,13 @@
 
     const receiptModal = document.getElementById("receiptModal");
     const keysModal = document.getElementById("keysModal");
+    const authModal = document.getElementById("authModal");
     const openRc = () => { rcSelectedIdx = Object.keys(added).length ? 0 : -1; renderReceipt(); receiptModal.classList.add("open"); };
     const closeRc = () => receiptModal.classList.remove("open");
     const openKeys = () => keysModal.classList.add("open");
     const closeKeys = () => keysModal.classList.remove("open");
+    const openAuth = () => { authMode = "login"; renderAuthModal(); authModal.classList.add("open"); };
+    const closeAuth = () => authModal.classList.remove("open");
 
     document.getElementById("tabs").addEventListener("click", e => {
       const b = e.target.closest(".tab");
@@ -964,7 +1235,6 @@
       if (card) hoveredCardId = card.dataset.card;
     });
 
-    // Non-destructive tap: clear draft & blank the input visually without deleting receipt items.
     document.getElementById("main").addEventListener("pointerdown", e => {
       const inp = e.target.closest("input[data-inp]");
       if (!inp) return;
@@ -976,7 +1246,11 @@
     document.getElementById("main").addEventListener("click", e => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.dataset.pill) { forms[b.dataset.pill] = b.dataset.k; save(); renderList(); }
+      if (b.dataset.priceReset) {
+        setUserPriceOverride(b.dataset.priceReset, b.dataset.opt, null);
+        renderList();
+        toast("Reset to default price");
+      } else if (b.dataset.pill) { forms[b.dataset.pill] = b.dataset.k; save(); renderList(); }
       else if (b.dataset.step) {
         const id = b.dataset.step;
         const d = +b.dataset.d;
@@ -1002,6 +1276,22 @@
     });
 
     document.getElementById("main").addEventListener("keydown", e => {
+      const pInp = e.target.closest("input[data-price-inp]");
+      if (pInp) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const val = parsePriceInput(pInp.value);
+          if (val !== null) {
+            setUserPriceOverride(pInp.dataset.priceInp, pInp.dataset.opt, val);
+            renderList();
+            toast(`Saved price: ${fmt(val)}`);
+          } else {
+            toast("Invalid price");
+          }
+        }
+        return;
+      }
+
       const inp = e.target.closest("input[data-inp]");
       if (!inp) return;
       const id = inp.dataset.inp;
@@ -1017,8 +1307,17 @@
       }
     });
 
-    // Unified blur commit: save typed draft if present, otherwise restore saved receipt count.
     document.getElementById("main").addEventListener("focusout", e => {
+      const pInp = e.target.closest("input[data-price-inp]");
+      if (pInp) {
+        const val = parsePriceInput(pInp.value);
+        if (val !== null) {
+          setUserPriceOverride(pInp.dataset.priceInp, pInp.dataset.opt, val);
+          renderList();
+        }
+        return;
+      }
+
       const inp = e.target.closest("input[data-inp]");
       if (!inp) return;
       const id = inp.dataset.inp;
@@ -1037,6 +1336,8 @@
     document.getElementById("closeReceipt").addEventListener("click", closeRc);
     document.getElementById("keysBtn").addEventListener("click", openKeys);
     document.getElementById("closeKeys").addEventListener("click", closeKeys);
+    document.getElementById("authBtn").addEventListener("click", openAuth);
+    document.getElementById("closeAuth").addEventListener("click", closeAuth);
     document.getElementById("hideKeysBtn").addEventListener("click", () => {
       setHwKeysUnlocked(false);
       closeKeys();
@@ -1048,6 +1349,7 @@
 
     receiptModal.addEventListener("click", e => { if (e.target === receiptModal) closeRc(); });
     keysModal.addEventListener("click", e => { if (e.target === keysModal) closeKeys(); });
+    authModal.addEventListener("click", e => { if (e.target === authModal) closeAuth(); });
 
     document.addEventListener("pointerdown", e => {
       if (e.pointerType === "mouse") {
@@ -1077,7 +1379,7 @@
       if (!opt) return;
       delete added[oldK];
       const newK = `${cur.id}::${opt.key}`;
-      added[newK] = { id: cur.id, name: cur.name, tab: cur.tab, optionKey: opt.key, optionLabel: opt.label, tag: opt.tag, unitPrice: opt.price, qty: (added[newK]?.qty || 0) + cur.qty };
+      added[newK] = { id: cur.id, name: cur.name, tab: cur.tab, optionKey: opt.key, optionLabel: opt.label, tag: opt.tag, unitPrice: getEffectivePrice(cur.id, opt), qty: (added[newK]?.qty || 0) + cur.qty };
       forms[cur.id] = opt.key;
       refreshAll();
     });
@@ -1087,6 +1389,7 @@
       const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.target?.isContentEditable;
       const rcOpen = receiptModal.classList.contains("open");
       const kOpen = keysModal.classList.contains("open");
+      const aOpen = authModal.classList.contains("open");
       const key = e.key.toLowerCase();
 
       const looksLikeHw =
@@ -1104,13 +1407,14 @@
 
       if ((e.ctrlKey || e.metaKey) && key === "k") {
         e.preventDefault();
-        closeRc(); closeKeys();
+        closeRc(); closeKeys(); closeAuth();
         const s = document.getElementById("search");
         if (s) { s.focus(); s.select(); }
         return;
       }
 
       if (e.key === "Escape") {
+        if (aOpen) return closeAuth();
         if (kOpen) return closeKeys();
         if (rcOpen) return closeRc();
         const s = document.getElementById("search");
@@ -1159,7 +1463,7 @@
         }
       }
 
-      if (typing) return;
+      if (typing || aOpen) return;
 
       if (e.key === "/") {
         e.preventDefault();
