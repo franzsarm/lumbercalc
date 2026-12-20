@@ -151,11 +151,7 @@
       background: #000;
       border-color: #d97706;
     }
-    .price-edit-row button {
-      min-height: 30px;
-      padding: 0 7px;
-      font-size: 0.82rem;
-    }
+    .price-edit-row button { min-height: 30px; padding: 0 7px; font-size: 0.82rem; }
     .in-badge { font-size: 0.75rem; color: #86efac; }
     .pills { display: flex; gap: 4px; }
     .pills button { flex: 1; padding: 4px; min-height: 30px; font-size: 0.76rem; }
@@ -225,11 +221,7 @@
       padding: 6px 10px;
       background: #000;
     }
-    .auth-err {
-      font-size: 0.84rem;
-      color: #f87171;
-      min-height: 1.1em;
-    }
+    .auth-err { font-size: 0.84rem; color: #f87171; min-height: 1.1em; }
     .rc-item {
       display: flex;
       align-items: center;
@@ -346,7 +338,6 @@
         <strong>Keyboard &amp; Mouse Shortcuts</strong>
         <button type="button" id="closeKeys">✕</button>
       </div>
-
       <div class="kbd-section">Navigation &amp; Search</div>
       <div class="kbd-grid">
         <div><kbd>/</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd></div><div>Focus search bar</div>
@@ -354,7 +345,6 @@
         <div><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div><div>Switch to Wood / Item / Service</div>
         <div><kbd>[</kbd> / <kbd>]</kbd></div><div>Previous / next section filter</div>
       </div>
-
       <div class="kbd-section">Forms &amp; Filters</div>
       <div class="kbd-grid">
         <div><kbd>F</kbd></div><div>Cycle Cut Switch / Form Switch</div>
@@ -362,14 +352,12 @@
         <div><kbd>A</kbd></div><div>Toggle Show All (Item tab)</div>
         <div><kbd>I</kbd></div><div>Toggle In Receipt filter</div>
       </div>
-
       <div class="kbd-section">Counter (Mouse Hover or Keyboard Focus)</div>
       <div class="kbd-grid">
         <div><kbd>+</kbd> / <kbd>=</kbd> or <kbd>-</kbd></div><div>Add / subtract 1 (or save typed count with <kbd>+</kbd>)</div>
         <div><kbd>↑</kbd> / <kbd>↓</kbd></div><div>Step quantity by 1 in input (<kbd>Shift</kbd> for ±5)</div>
         <div><kbd>Enter</kbd></div><div>Save typed quantity to receipt</div>
       </div>
-
       <div class="kbd-section">Receipt &amp; Help</div>
       <div class="kbd-grid">
         <div><kbd>R</kbd></div><div>Open / close Receipt modal</div>
@@ -377,7 +365,6 @@
         <div><kbd>Shift</kbd>+<kbd>Backspace</kbd></div><div>Clear receipt</div>
         <div><kbd>?</kbd></div><div>Open / close this guide</div>
       </div>
-
       <div class="meta">Receipt modal: <kbd>↑</kbd>/<kbd>↓</kbd> selects a row, <kbd>+</kbd>/<kbd>-</kbd> adjusts quantity, <kbd>Delete</kbd> removes the row.</div>
       <div class="row" style="justify-content:flex-end;">
         <button type="button" id="hideKeysBtn">Hide Keys on Touch</button>
@@ -387,11 +374,38 @@
 
   <div class="toast" id="toast">Copied</div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA7yWa2IICDzXzwkOmpqg-OeYWNrwdcugA",
+      authDomain: "lt2-quote.firebaseapp.com",
+      projectId: "lt2-quote",
+      storageBucket: "lt2-quote.firebasestorage.app",
+      messagingSenderId: "215555993822",
+      appId: "1:215555993822:web:5f5cdeac0d70955fc9124f",
+      measurementId: "G-9Q4M6ZP135"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
     const STORAGE_KEY = "lt2_calc_plain_v3";
     const HW_KEYS_KEY = "lt2_hw_keys_seen";
-    const USERS_KEY = "lt2_users_v1";
-    const SESSION_KEY = "lt2_session_user_v1";
 
     const IMAGES = {
       "w-phantom": "image/phantom.webp","w-sinister": "image/sinister.webp","w-spook": "image/spook.webp","w-bluespruce": "image/bluespruce.webp",
@@ -399,7 +413,6 @@
       "w-frost": "image/frost.webp","w-koa": "image/koa.webp","w-zombie": "image/zombie.webp","w-gold": "image/gold.webp","w-lava": "image/volcano.webp",
       "w-walnut": "image/walnut.webp","w-birch": "image/birch.webp","w-pine": "image/pine.webp","w-fir": "image/pine.webp","w-cherry": "image/cherry.webp",
       "w-elm": "image/elm.webp","w-oak": "image/oak.webp",
-
       "i-fire-axe": { gift: "image/fireaxegift.webp", boxed: "image/fireaxebox.webp", loose: "image/fireaxe.webp" },
       "i-candy-cane-axe": { gift: "image/candyaxegift.webp", boxed: "image/candyaxebox.webp", loose: "image/candyaxe.webp" },
       "i-chicken-axe": { gift: "image/chickenaxegift.webp", boxed: "image/chickenaxebox.webp", loose: "image/chickenaxe.webp" },
@@ -437,7 +450,6 @@
       { id: "w-cherry", tab: "wood", section: "WOODS", tag: "Common", name: "Cherry", uncut: 200000, cut1x1: 100000 },
       { id: "w-elm", tab: "wood", section: "WOODS", tag: "Common", name: "Elm", uncut: 200000, cut1x1: 25000 },
       { id: "w-oak", tab: "wood", section: "WOODS", tag: "Common", name: "Oak", uncut: 100000, cut1x1: 50000 },
-
       { id: "i-fire-axe", tab: "item", section: "AXES", name: "Fire Axe", giftPrice: 200000, boxedPrice: 100000, loosePrice: 55000 },
       { id: "i-candy-cane-axe", tab: "item", section: "AXES", name: "Candy Cane Axe", giftPrice: 100000, boxedPrice: 60000, loosePrice: 40000 },
       { id: "i-chicken-axe", tab: "item", section: "AXES", name: "Chicken Axe", giftPrice: 100000, boxedPrice: 60000, loosePrice: 30000 },
@@ -463,7 +475,6 @@
       { id: "i-pig-axe", tab: "item", section: "AXES", name: "Pig Axe", giftPrice: null, boxedPrice: 150000, loosePrice: 50000 },
       { id: "i-glorb-axe", tab: "item", section: "AXES", name: "Glorb Axe", giftPrice: null, boxedPrice: null, loosePrice: 80000 },
       { id: "i-haunted-hatchet", tab: "item", section: "AXES", name: "Haunted Hatchet", giftPrice: null, boxedPrice: 250000, loosePrice: 50000 },
-
       { id: "i-red-ball", tab: "item", section: "BALLS", name: "Red ball", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-blue-ball", tab: "item", section: "BALLS", name: "Blue ball", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-green-ball", tab: "item", section: "BALLS", name: "Green ball", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
@@ -475,14 +486,12 @@
       { id: "i-lime-ball", tab: "item", section: "BALLS", name: "Lime ball", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-pink-ball", tab: "item", section: "BALLS", name: "Pink ball", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-rainbow-ball", tab: "item", section: "BALLS", name: "Rainbow ball", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
-
       { id: "i-book-hatchet", tab: "item", section: "BOOKS", name: "Tremendously Important", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-book-lumber-games", tab: "item", section: "BOOKS", name: "Critically Acclaimed", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-book-ferry-potter", tab: "item", section: "BOOKS", name: "Enchanted Tales", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-book-dummies", tab: "item", section: "BOOKS", name: "Important Game", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-book-franken", tab: "item", section: "BOOKS", name: "SpookyBook", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-book-yellow", tab: "item", section: "BOOKS", name: "ForbiddenBook", giftPrice: 100000, boxedPrice: 0, loosePrice: 0 },
-
       { id: "i-candy-candy", tab: "item", section: "CANDY", name: "Candybag", giftPrice: null, boxedPrice: 60000, loosePrice: 0 },
       { id: "i-candy-purple", tab: "item", section: "CANDY", name: "Purple Candybag", giftPrice: null, boxedPrice: 60000, loosePrice: 0 },
       { id: "i-candy-green", tab: "item", section: "CANDY", name: "Green Candybag", giftPrice: null, boxedPrice: 60000, loosePrice: 0 },
@@ -497,11 +506,9 @@
       { id: "i-candy-whiteunlabeled", tab: "item", section: "CANDY", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(white)", giftPrice: null, boxedPrice: null, loosePrice: 200000 },
       { id: "i-candy-black", tab: "item", section: "CANDY", name: "Black Candybag", giftPrice: null, boxedPrice: 75000, loosePrice: 0 },
       { id: "i-candy-blackunlabeled", tab: "item", section: "CANDY", groupLabel: "UNLABELED CANDY", name: "UnlabeledCandy(black)", giftPrice: null, boxedPrice: null, loosePrice: 1000000 },
-
       { id: "i-cane-red", tab: "item", section: "CANDY CANES", name: "Red Candycane", giftPrice: 100000, boxedPrice: 70000, loosePrice: 10000 },
       { id: "i-cane-green", tab: "item", section: "CANDY CANES", name: "Green Candycane", giftPrice: 100000, boxedPrice: 70000, loosePrice: 10000 },
       { id: "i-cane-yellow", tab: "item", section: "CANDY CANES", name: "Yellow Candycane", giftPrice: 100000, boxedPrice: 70000, loosePrice: 10000 },
-
       { id: "i-ham", tab: "item", section: "FOOD", name: "Ham", giftPrice: 150000, boxedPrice: 50000, loosePrice: 10000 },
       { id: "i-turkey", tab: "item", section: "FOOD", name: "Turkey", giftPrice: null, boxedPrice: 50000, loosePrice: 0 },
       { id: "i-blue-turkey", tab: "item", section: "FOOD", name: "BlueTurkey", giftPrice: null, boxedPrice: 50000, loosePrice: 0 },
@@ -525,7 +532,6 @@
       { id: "i-pecan-pie", tab: "item", section: "FOOD", name: "PecanPie", giftPrice: null, boxedPrice: 50000, loosePrice: 0 },
       { id: "i-yellow-turkey", tab: "item", section: "FOOD", name: "YellowTurkey", giftPrice: null, boxedPrice: 100000, loosePrice: 45000 },
       { id: "i-blueberry-pie", tab: "item", section: "FOOD", name: "BlueberryPie", giftPrice: null, boxedPrice: 150000, loosePrice: 50000 },
-
       { id: "i-art-06", tab: "item", section: "FINE ART", name: "ModernPainting", giftPrice: 200000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-art-burnt", tab: "item", section: "FINE ART", name: "BurntPainting", giftPrice: 150000, boxedPrice: 0, loosePrice: 0 },
       { id: "i-art-ice", tab: "item", section: "FINE ART", name: "Block of Ice", giftPrice: 150000, boxedPrice: 0, loosePrice: 0 },
@@ -537,7 +543,6 @@
       { id: "i-art-gloomy", tab: "item", section: "FINE ART", name: "GloomyPainting", giftPrice: null, boxedPrice: 100000, loosePrice: 10000 },
       { id: "i-art-pineapple", tab: "item", section: "FINE ART", name: "PineapplePainting", giftPrice: null, boxedPrice: 2000000, loosePrice: 90000 },
       { id: "i-art-cornucopia", tab: "item", section: "FINE ART", name: "Cornucopia", giftPrice: null, boxedPrice: 250000, loosePrice: 150000 },
-
       { id: "i-bowling-pin", tab: "item", section: "GAMES", name: "Bowling Pin", giftPrice: 150000, boxedPrice: 90000, loosePrice: 50000 },
       { id: "i-bowling-ball", tab: "item", section: "GAMES", name: "Bowling Ball", giftPrice: 150000, boxedPrice: 90000, loosePrice: 50000 },
       { id: "i-stone-pin", tab: "item", section: "GAMES", name: "Stone Pin", giftPrice: 150000, boxedPrice: 90000, loosePrice: 50000 },
@@ -547,7 +552,6 @@
       { id: "i-d20", tab: "item", section: "GAMES", name: "D20", giftPrice: 150000, boxedPrice: 90000, loosePrice: 45000 },
       { id: "i-golden-d10", tab: "item", section: "GAMES", name: "Golden D10", giftPrice: null, boxedPrice: null, loosePrice: 350000 },
       { id: "i-golden-d20", tab: "item", section: "GAMES", name: "Golden D20", giftPrice: null, boxedPrice: null, loosePrice: 500000 },
-
       { id: "i-coal", tab: "item", section: "HOME", name: "Lump of Coal", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-spork", tab: "item", section: "HOME", name: "Spork", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-cube", tab: "item", section: "HOME", name: "Numbered Cube", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
@@ -561,7 +565,6 @@
       { id: "i-burger-cola", tab: "item", section: "HOME", name: "Burger Cola", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-spare-tire", tab: "item", section: "HOME", name: "Spare Tire", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-malicious-duck", tab: "item", section: "HOME", name: "Malicious Duck", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
-
       { id: "i-pumpkin", tab: "item", section: "PUMPKINS", name: "Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
       { id: "i-dark-pumpkin", tab: "item", section: "PUMPKINS", name: "Dark Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
       { id: "i-strange-pumpkin", tab: "item", section: "PUMPKINS", name: "Strange Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
@@ -574,7 +577,6 @@
       { id: "i-ordinary-pumpkin", tab: "item", section: "PUMPKINS", name: "Ordinary Pumpkin", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
       { id: "i-jack-o-melon", tab: "item", section: "PUMPKINS", name: "Jack-O'-Melon", giftPrice: null, boxedPrice: 100000, loosePrice: 65000 },
       { id: "i-carved-pumpkin", tab: "item", section: "PUMPKINS", name: "Carved Pumpkin", giftPrice: null, boxedPrice: 60000, loosePrice: 65000 },
-
       { id: "i-wobblebobble", tab: "item", section: "WOBBLE", name: "Uncertainty Wobble(yellow)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
       { id: "i-wobblierbobblier", tab: "item", section: "WOBBLE", name: "Less Certainty Wobble(red)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
       { id: "i-bobbily-wobbily", tab: "item", section: "WOBBLE", name: "High Confidence Wobble(purple)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
@@ -586,7 +588,6 @@
       { id: "i-woable-wobble", tab: "item", section: "WOBBLE", name: "Shock and Awe Wobble(blue)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
       { id: "i-nobble-nobble", tab: "item", section: "WOBBLE", name: "Doom and Despair Wobble(black)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
       { id: "i-snobble-frobble", tab: "item", section: "WOBBLE", name: "Snow and Ice Wobble(Ice)", giftPrice: 100000, boxedPrice: 100000, loosePrice: 100000 },
-
       { id: "i-sleigh", tab: "item", section: "VEHICLES", name: "Sleigh", giftPrice: 450000, boxedPrice: 200000, loosePrice: 100000 },
       { id: "i-toboggan", tab: "item", section: "VEHICLES", name: "Toboggan", giftPrice: 500000, boxedPrice: 250000, loosePrice: 100000 },
       { id: "i-snowmobile", tab: "item", section: "VEHICLES", name: "Snowmobile", giftPrice: 550000, boxedPrice: 250000, loosePrice: 150000 },
@@ -599,7 +600,6 @@
       { id: "i-pink-truck", tab: "item", section: "VEHICLES", groupLabel: "PINK VEHICLES", name: "Pink Truck", giftPrice: null, boxedPrice: null, loosePrice: 350000 },
       { id: "i-pink-snowmobile", tab: "item", section: "VEHICLES", groupLabel: "PINK VEHICLES", name: "Pink Snowmobile", giftPrice: null, boxedPrice: null, loosePrice: 500000 },
       { id: "i-pink-atv", tab: "item", section: "VEHICLES", groupLabel: "PINK VEHICLES", name: "Pink ATV", giftPrice: null, boxedPrice: null, loosePrice: 500000 },
-
       { id: "i-magenta-lights", tab: "item", section: "MISCELLANEOUS", name: "Magenta Lights", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-pink-wire", tab: "item", section: "MISCELLANEOUS", name: "Pink Wire", giftPrice: 0, boxedPrice: 0, loosePrice: 0 },
       { id: "i-ostrich-eye", tab: "item", section: "MISCELLANEOUS", name: "Preserved Enlarged Ostrich Eye", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
@@ -610,7 +610,6 @@
       { id: "i-worms", tab: "item", section: "MISCELLANEOUS", name: "Deluxe Can of Worms", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
       { id: "i-sand", tab: "item", section: "MISCELLANEOUS", name: "Boutique Bag of Sand", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
       { id: "i-lightbulb", tab: "item", section: "MISCELLANEOUS", name: "Fancy Lightbulb", giftPrice: null, boxedPrice: 0, loosePrice: 0 },
-
       { id: "s-storage-container", tab: "service", section: "BUILDING", name: "Storage Container", price: 60000 },
       { id: "s-auto-sorter", tab: "service", section: "BUILDING", name: "Auto Wood Sorter", price: 100000 },
       { id: "s-1x1-cutter", tab: "service", section: "BUILDING", name: "1x1 Unit Cutter", price: 150000 },
@@ -619,11 +618,9 @@
       { id: "s-item-storage", tab: "service", section: "BUILDING", name: "Item Storage", price: 500000 },
       { id: "s-shop", tab: "service", section: "BUILDING", name: "Shop", price: 900000 },
       { id: "s-garage-door", tab: "service", section: "BUILDING", name: "Auto Garage Door", price: 750000 },
-
       { id: "s-wires", tab: "service", section: "PURCHASING", name: "Wires", price: 200000 },
       { id: "s-neon-wires", tab: "service", section: "PURCHASING", name: "Neon Wires", price: 450000 },
       { id: "s-glass", tab: "service", section: "PURCHASING", name: "Glass", price: 110000 },
-
       { id: "s-golden-bp", tab: "service", section: "MISCELLANEOUS", name: "Help obtain golden blueprint", price: 65000 },
       { id: "s-collect-wood", tab: "service", section: "MISCELLANEOUS", name: "Collect wood", price: 100000 },
       { id: "s-clean-base", tab: "service", section: "MISCELLANEOUS", name: "Clean base", price: 100000 },
@@ -651,66 +648,40 @@
       return Math.max(0, Math.round(val * mult));
     };
 
-    async function hashPassword(pw) {
-      if (window.crypto?.subtle) {
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-      }
-      // Fallback for non-secure contexts (e.g. plain file://)
-      let h = 2166136261;
-      for (let i = 0; i < pw.length; i++) {
-        h ^= pw.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return "fb_" + (h >>> 0).toString(16);
-    }
-
-    function loadUsers() {
-      try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}") || {}; }
-      catch (_) { return {}; }
-    }
-    function saveUsers(users) {
-      try { localStorage.setItem(USERS_KEY, JSON.stringify(users)); } catch (_) {}
-    }
-
     let currentUser = null;
+    let currentUid = null;
+    let userPrices = {};
     let editPricesMode = false;
     let authMode = "login";
 
-    try {
-      const u = localStorage.getItem(SESSION_KEY);
-      if (u && loadUsers()[u]) currentUser = u;
-    } catch (_) {}
+    const toEmail = u => `${u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "")}@lt2quote.local`;
 
-    function getUserPrices() {
-      if (!currentUser) return {};
-      const users = loadUsers();
-      return users[currentUser]?.prices || {};
+    function getUserPrices() { return currentUid ? userPrices : {}; }
+
+    async function saveUserPricesToCloud() {
+      if (!currentUid) return;
+      try {
+        await setDoc(doc(db, "users", currentUid), { prices: userPrices }, { merge: true });
+      } catch (_) {
+        toast("Sync failed — check connection");
+      }
     }
 
     function setUserPriceOverride(itemId, optKey, newPrice) {
-      if (!currentUser) return;
-      const users = loadUsers();
-      if (!users[currentUser]) return;
-      if (!users[currentUser].prices) users[currentUser].prices = {};
+      if (!currentUid) return;
       const k = `${itemId}::${optKey}`;
       const baseOpt = BY_ID[itemId]?._optMap[optKey];
-      if (newPrice === null || (baseOpt && newPrice === baseOpt.defaultPrice)) {
-        delete users[currentUser].prices[k];
-      } else {
-        users[currentUser].prices[k] = newPrice;
-      }
-      saveUsers(users);
+      if (newPrice === null || (baseOpt && newPrice === baseOpt.defaultPrice)) delete userPrices[k];
+      else userPrices[k] = newPrice;
       syncCartPrices();
+      saveUserPricesToCloud();
     }
 
     function resetAllUserPrices() {
-      if (!currentUser) return;
-      const users = loadUsers();
-      if (!users[currentUser]) return;
-      users[currentUser].prices = {};
-      saveUsers(users);
+      if (!currentUid) return;
+      userPrices = {};
       syncCartPrices();
+      saveUserPricesToCloud();
       refreshAll();
       toast("Prices reset to default");
     }
@@ -722,7 +693,7 @@
     }
 
     function isCustomPrice(itemId, opt) {
-      if (!currentUser || !opt) return false;
+      if (!currentUid || !opt) return false;
       return Object.prototype.hasOwnProperty.call(getUserPrices(), `${itemId}::${opt.key}`);
     }
 
@@ -787,11 +758,7 @@
     let rcSelectedIdx = -1;
     const draftQty = Object.create(null);
 
-    try {
-      if (localStorage.getItem(HW_KEYS_KEY) === "1") {
-        document.body.classList.add("has-hw-keys");
-      }
-    } catch (_) {}
+    try { if (localStorage.getItem(HW_KEYS_KEY) === "1") document.body.classList.add("has-hw-keys"); } catch (_) {}
 
     function setHwKeysUnlocked(unlocked) {
       document.body.classList.toggle("has-hw-keys", unlocked);
@@ -885,9 +852,7 @@
               info.appendChild(badge);
             }
             badge.textContent = `In receipt: ${tot}x`;
-          } else if (badge) {
-            badge.remove();
-          }
+          } else if (badge) badge.remove();
         }
       }
     }
@@ -918,10 +883,7 @@
       const item = BY_ID[id];
       const opt = item && activeOpt(item);
       const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
-      if (parsed === null) {
-        syncCardDom(id, cur);
-        return;
-      }
+      if (parsed === null) { syncCardDom(id, cur); return; }
       setQty(id, parsed);
       if (notify) toast(parsed > 0 ? `Saved ${parsed}x to receipt` : "Removed from receipt");
     }
@@ -957,8 +919,7 @@
 
       return `
         <div id="c-${item.id}" data-card="${item.id}" class="card${tot > 0 ? " in-cart" : ""}">
-          ${customBadge}
-          ${woodTag}
+          ${customBadge}${woodTag}
           <div class="card-info">
             <div class="img-box">${imgUrl ? `<img src="${esc(imgUrl)}" alt="${esc(item.name)}" width="84" height="84" loading="lazy" decoding="async" />` : ""}</div>
             <div class="name">${esc(item.name)}</div>
@@ -1007,12 +968,8 @@
 
     function renderHeaderControls() {
       const cfg = BULK_CYCLES[tab], chosen = currentBulkOption(tab);
-      const bulkBtn = cfg && chosen
-        ? `<button type="button" id="headerBulkBtn">${esc(cfg.prefix)}: ${esc(chosen.label)}</button>`
-        : "";
-      const showAllBtn = tab === "item"
-        ? `<button type="button" id="showAllBtn" class="${showAllItems ? "active" : ""}">Show All</button>`
-        : "";
+      const bulkBtn = cfg && chosen ? `<button type="button" id="headerBulkBtn">${esc(cfg.prefix)}: ${esc(chosen.label)}</button>` : "";
+      const showAllBtn = tab === "item" ? `<button type="button" id="showAllBtn" class="${showAllItems ? "active" : ""}">Show All</button>` : "";
       const editPricesBtn = currentUser
         ? `<button type="button" id="editPricesBtn" class="${editPricesMode ? "amber-btn" : ""}">${editPricesMode ? "Done Editing" : "Edit Prices"}</button>`
         : "";
@@ -1022,12 +979,10 @@
       const authBtn = document.getElementById("authBtn");
       authBtn.textContent = currentUser ? currentUser : "Login";
       authBtn.classList.toggle("active", !!currentUser);
-
       box.innerHTML = `${bulkBtn}${showAllBtn}${editPricesBtn}`;
       box.appendChild(keysBtn);
       box.appendChild(authBtn);
       box.appendChild(receiptBtn);
-
       const hBulk = document.getElementById("headerBulkBtn");
       if (hBulk) hBulk.addEventListener("click", () => applyBulkOption(tab));
       const sAll = document.getElementById("showAllBtn");
@@ -1113,14 +1068,9 @@
           resetAllUserPrices();
           renderAuthModal();
         });
-        document.getElementById("authLogout").addEventListener("click", () => {
-          currentUser = null;
-          editPricesMode = false;
-          try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
-          syncCartPrices();
+        document.getElementById("authLogout").addEventListener("click", async () => {
+          await signOut(auth);
           closeAuth();
-          renderHeaderControls();
-          renderList();
           toast("Logged out — using default prices");
         });
         return;
@@ -1129,13 +1079,13 @@
       const isSignup = authMode === "signup";
       title.textContent = isSignup ? "Create Account" : "Login";
       content.innerHTML = `
-        <div class="meta">Log in to customize and save your own prices on this device. Guests see default prices.</div>
+        <div class="meta">Log in to sync your custom prices between PC and mobile. Guests see default prices.</div>
         <div class="row">
           <button type="button" id="modeLogin" class="${!isSignup ? "active" : ""}" style="flex:1;">Login</button>
           <button type="button" id="modeSignup" class="${isSignup ? "active" : ""}" style="flex:1;">Create Account</button>
         </div>
         <input type="text" id="authUser" placeholder="Username" autocomplete="username" />
-        <input type="password" id="authPass" placeholder="Password" autocomplete="${isSignup ? "new-password" : "current-password"}" />
+        <input type="password" id="authPass" placeholder="Password (6+ characters)" autocomplete="${isSignup ? "new-password" : "current-password"}" />
         <div class="auth-err" id="authErr"></div>
         <button type="button" class="green-btn" id="authSubmit">${isSignup ? "Create Account" : "Login"}</button>
       `;
@@ -1146,23 +1096,18 @@
         const p = document.getElementById("authPass").value;
         const err = document.getElementById("authErr");
         if (!u || u.length < 2) { err.textContent = "Username must be at least 2 characters."; return; }
-        if (!p || p.length < 3) { err.textContent = "Password must be at least 3 characters."; return; }
-        const users = loadUsers();
-        const hash = await hashPassword(p);
-        if (isSignup) {
-          if (users[u]) { err.textContent = "That username already exists."; return; }
-          users[u] = { hash, prices: {} };
-          saveUsers(users);
-        } else {
-          if (!users[u] || users[u].hash !== hash) { err.textContent = "Invalid username or password."; return; }
+        if (!p || p.length < 6) { err.textContent = "Password must be at least 6 characters."; return; }
+        err.textContent = "";
+        try {
+          if (isSignup) await createUserWithEmailAndPassword(auth, toEmail(u), p);
+          else await signInWithEmailAndPassword(auth, toEmail(u), p);
+          closeAuth();
+          toast(`Welcome, ${u}`);
+        } catch (e) {
+          if (e.code === "auth/email-already-in-use") err.textContent = "That username already exists.";
+          else if (e.code === "auth/invalid-credential") err.textContent = "Invalid username or password.";
+          else err.textContent = e.message;
         }
-        currentUser = u;
-        try { localStorage.setItem(SESSION_KEY, u); } catch (_) {}
-        syncCartPrices();
-        closeAuth();
-        renderHeaderControls();
-        renderList();
-        toast(`Welcome, ${u}`);
       };
       document.getElementById("authSubmit").addEventListener("click", submit);
       document.getElementById("authPass").addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
@@ -1170,13 +1115,32 @@
       setTimeout(() => document.getElementById("authUser")?.focus(), 0);
     }
 
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUid = user.uid;
+        currentUser = (user.email || "").split("@")[0];
+        try {
+          const snap = await getDoc(doc(db, "users", user.uid));
+          userPrices = snap.exists() ? (snap.data().prices || {}) : {};
+        } catch (_) {
+          userPrices = {};
+        }
+      } else {
+        currentUid = null;
+        currentUser = null;
+        userPrices = {};
+        editPricesMode = false;
+      }
+      syncCartPrices();
+      renderHeaderControls();
+      renderList();
+    });
+
     function copyReceipt() {
       const entries = Object.values(added);
       if (!entries.length) return toast("Nothing to copy");
-
       const groups = new Map();
       let total = 0;
-
       for (const e of entries) {
         const line = e.unitPrice * e.qty;
         total += line;
@@ -1185,14 +1149,12 @@
         if (!groups.has(label)) groups.set(label, []);
         groups.get(label).push(`> ${e.qty}x ${e.name.toLowerCase()}${each} = ${fmt(line)}`);
       }
-
       const out = ["**Receipt**"];
       for (const [label, lines] of groups) {
         out.push(...lines);
         if (label) out.push(`__${label}__`);
       }
       out.push(`-# total: ${fmt(total)}`);
-
       navigator.clipboard?.writeText(out.join("\n")).catch(() => {});
       toast("Copied");
     }
@@ -1208,11 +1170,7 @@
     const refreshAll = () => { save(); updateSummary(); renderReceipt(); renderList(); };
     const switchTab = t => {
       if (!["wood", "item", "service"].includes(t)) return;
-      tab = t;
-      secFilter = "ALL";
-      onlyCart = false;
-      save();
-      renderMain();
+      tab = t; secFilter = "ALL"; onlyCart = false; save(); renderMain();
     };
 
     const receiptModal = document.getElementById("receiptModal");
@@ -1225,108 +1183,63 @@
     const openAuth = () => { authMode = "login"; renderAuthModal(); authModal.classList.add("open"); };
     const closeAuth = () => authModal.classList.remove("open");
 
-    document.getElementById("tabs").addEventListener("click", e => {
-      const b = e.target.closest(".tab");
-      if (b) switchTab(b.dataset.tab);
-    });
-
-    document.getElementById("main").addEventListener("mouseover", e => {
-      const card = e.target.closest("[data-card]");
-      if (card) hoveredCardId = card.dataset.card;
-    });
-
+    document.getElementById("tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) switchTab(b.dataset.tab); });
+    document.getElementById("main").addEventListener("mouseover", e => { const card = e.target.closest("[data-card]"); if (card) hoveredCardId = card.dataset.card; });
     document.getElementById("main").addEventListener("pointerdown", e => {
       const inp = e.target.closest("input[data-inp]");
       if (!inp) return;
-      const id = inp.dataset.inp;
-      delete draftQty[id];
+      delete draftQty[inp.dataset.inp];
       inp.value = "";
     });
-
     document.getElementById("main").addEventListener("click", e => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.dataset.priceReset) {
-        setUserPriceOverride(b.dataset.priceReset, b.dataset.opt, null);
-        renderList();
-        toast("Reset to default price");
-      } else if (b.dataset.pill) { forms[b.dataset.pill] = b.dataset.k; save(); renderList(); }
+      if (b.dataset.priceReset) { setUserPriceOverride(b.dataset.priceReset, b.dataset.opt, null); renderList(); toast("Reset to default price"); }
+      else if (b.dataset.pill) { forms[b.dataset.pill] = b.dataset.k; save(); renderList(); }
       else if (b.dataset.step) {
-        const id = b.dataset.step;
-        const d = +b.dataset.d;
-        const inp = document.getElementById("q-" + id);
-        if (d > 0 && inp && Object.prototype.hasOwnProperty.call(draftQty, id)) {
-          saveDraftToReceipt(id, inp.value, true);
-          return;
-        }
+        const id = b.dataset.step, d = +b.dataset.d, inp = document.getElementById("q-" + id);
+        if (d > 0 && inp && Object.prototype.hasOwnProperty.call(draftQty, id)) { saveDraftToReceipt(id, inp.value, true); return; }
         const opt = activeOpt(BY_ID[id]);
         const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
         setQty(id, Math.max(0, cur + d));
       } else if (b.dataset.chip) { secFilter = b.dataset.chip; renderMain(); }
     });
-
     document.getElementById("main").addEventListener("input", e => {
       const inp = e.target.closest("input[data-inp]");
       if (!inp) return;
-      const id = inp.dataset.inp;
-      const cleaned = inp.value.replace(/\D/g, "");
+      const id = inp.dataset.inp, cleaned = inp.value.replace(/\D/g, "");
       if (inp.value !== cleaned) inp.value = cleaned;
-      if (cleaned === "") delete draftQty[id];
-      else draftQty[id] = cleaned;
+      if (cleaned === "") delete draftQty[id]; else draftQty[id] = cleaned;
     });
-
     document.getElementById("main").addEventListener("keydown", e => {
       const pInp = e.target.closest("input[data-price-inp]");
       if (pInp) {
         if (e.key === "Enter") {
           e.preventDefault();
           const val = parsePriceInput(pInp.value);
-          if (val !== null) {
-            setUserPriceOverride(pInp.dataset.priceInp, pInp.dataset.opt, val);
-            renderList();
-            toast(`Saved price: ${fmt(val)}`);
-          } else {
-            toast("Invalid price");
-          }
+          if (val !== null) { setUserPriceOverride(pInp.dataset.priceInp, pInp.dataset.opt, val); renderList(); toast(`Saved price: ${fmt(val)}`); }
+          else toast("Invalid price");
         }
         return;
       }
-
       const inp = e.target.closest("input[data-inp]");
       if (!inp) return;
-      const id = inp.dataset.inp;
-      const opt = activeOpt(BY_ID[id]);
-      const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
-      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-        e.preventDefault();
-        const step = e.shiftKey ? 5 : 1;
-        setQty(id, Math.max(0, cur + (e.key === "ArrowUp" ? step : -step)));
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        saveDraftToReceipt(id, inp.value, true);
-      }
+      const id = inp.dataset.inp, opt = activeOpt(BY_ID[id]), cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); setQty(id, Math.max(0, cur + (e.key === "ArrowUp" ? (e.shiftKey ? 5 : 1) : -(e.shiftKey ? 5 : 1)))); }
+      else if (e.key === "Enter") { e.preventDefault(); saveDraftToReceipt(id, inp.value, true); }
     });
-
     document.getElementById("main").addEventListener("focusout", e => {
       const pInp = e.target.closest("input[data-price-inp]");
       if (pInp) {
         const val = parsePriceInput(pInp.value);
-        if (val !== null) {
-          setUserPriceOverride(pInp.dataset.priceInp, pInp.dataset.opt, val);
-          renderList();
-        }
+        if (val !== null) { setUserPriceOverride(pInp.dataset.priceInp, pInp.dataset.opt, val); renderList(); }
         return;
       }
-
       const inp = e.target.closest("input[data-inp]");
       if (!inp) return;
       const id = inp.dataset.inp;
-      if (Object.prototype.hasOwnProperty.call(draftQty, id)) {
-        saveDraftToReceipt(id, inp.value, false);
-        return;
-      }
-      const item = BY_ID[id];
-      const opt = item && activeOpt(item);
+      if (Object.prototype.hasOwnProperty.call(draftQty, id)) { saveDraftToReceipt(id, inp.value, false); return; }
+      const opt = activeOpt(BY_ID[id]);
       const cur = opt ? (added[`${id}::${opt.key}`]?.qty || 0) : 0;
       inp.value = cur > 0 ? String(cur) : "";
     });
@@ -1338,24 +1251,14 @@
     document.getElementById("closeKeys").addEventListener("click", closeKeys);
     document.getElementById("authBtn").addEventListener("click", openAuth);
     document.getElementById("closeAuth").addEventListener("click", closeAuth);
-    document.getElementById("hideKeysBtn").addEventListener("click", () => {
-      setHwKeysUnlocked(false);
-      closeKeys();
-      toast("Keys hidden on touch");
-    });
+    document.getElementById("hideKeysBtn").addEventListener("click", () => { setHwKeysUnlocked(false); closeKeys(); toast("Keys hidden on touch"); });
     document.getElementById("stickyCopy").addEventListener("click", copyReceipt);
     document.getElementById("copyBtn").addEventListener("click", copyReceipt);
     document.getElementById("clearBtn").addEventListener("click", () => { added = Object.create(null); refreshAll(); });
-
     receiptModal.addEventListener("click", e => { if (e.target === receiptModal) closeRc(); });
     keysModal.addEventListener("click", e => { if (e.target === keysModal) closeKeys(); });
     authModal.addEventListener("click", e => { if (e.target === authModal) closeAuth(); });
-
-    document.addEventListener("pointerdown", e => {
-      if (e.pointerType === "mouse") {
-        setHwKeysUnlocked(true);
-      }
-    });
+    document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") setHwKeysUnlocked(true); });
 
     document.getElementById("receiptList").addEventListener("click", e => {
       const row = e.target.closest("[data-rc-idx]");
@@ -1364,18 +1267,14 @@
       if (!b || !added[b.dataset.k]) return;
       const k = b.dataset.k, cur = added[k];
       if (b.dataset.rc === "rm") delete added[k];
-      else {
-        const next = cur.qty + (b.dataset.rc === "inc" ? 1 : -1);
-        next <= 0 ? delete added[k] : (cur.qty = next);
-      }
+      else { const next = cur.qty + (b.dataset.rc === "inc" ? 1 : -1); next <= 0 ? delete added[k] : (cur.qty = next); }
       refreshAll();
     });
 
     document.getElementById("receiptList").addEventListener("change", e => {
       const sel = e.target.closest("select[data-swap]");
       if (!sel || !added[sel.dataset.swap]) return;
-      const oldK = sel.dataset.swap, cur = added[oldK];
-      const opt = BY_ID[cur.id]?._optMap[sel.value];
+      const oldK = sel.dataset.swap, cur = added[oldK], opt = BY_ID[cur.id]?._optMap[sel.value];
       if (!opt) return;
       delete added[oldK];
       const newK = `${cur.id}::${opt.key}`;
@@ -1391,138 +1290,41 @@
       const kOpen = keysModal.classList.contains("open");
       const aOpen = authModal.classList.contains("open");
       const key = e.key.toLowerCase();
-
-      const looksLikeHw =
-        !e.isComposing &&
-        !typing &&
-        e.keyCode !== 229 &&
-        typeof e.code === "string" &&
-        e.code.length > 0 &&
-        e.key !== "Unidentified" &&
-        e.key !== "Process";
-
-      if (looksLikeHw) {
-        setHwKeysUnlocked(true);
-      }
-
-      if ((e.ctrlKey || e.metaKey) && key === "k") {
-        e.preventDefault();
-        closeRc(); closeKeys(); closeAuth();
-        const s = document.getElementById("search");
-        if (s) { s.focus(); s.select(); }
-        return;
-      }
-
-      if (e.key === "Escape") {
-        if (aOpen) return closeAuth();
-        if (kOpen) return closeKeys();
-        if (rcOpen) return closeRc();
-        const s = document.getElementById("search");
-        if (s && (document.activeElement === s || q)) {
-          q = "";
-          s.value = "";
-          s.blur();
-          renderList();
-        }
-        return;
-      }
-
+      if (!e.isComposing && !typing && e.keyCode !== 229 && typeof e.code === "string" && e.code.length > 0 && e.key !== "Unidentified" && e.key !== "Process") setHwKeysUnlocked(true);
+      if ((e.ctrlKey || e.metaKey) && key === "k") { e.preventDefault(); closeRc(); closeKeys(); closeAuth(); const s = document.getElementById("search"); if (s) { s.focus(); s.select(); } return; }
+      if (e.key === "Escape") { if (aOpen) return closeAuth(); if (kOpen) return closeKeys(); if (rcOpen) return closeRc(); const s = document.getElementById("search"); if (s && (document.activeElement === s || q)) { q = ""; s.value = ""; s.blur(); renderList(); } return; }
       if (rcOpen && !typing) {
         const keys = Object.keys(added);
-        if (!keys.length) {
-          if (key === "r") closeRc();
-          return;
-        }
-        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-          e.preventDefault();
-          rcSelectedIdx = e.key === "ArrowDown"
-            ? (rcSelectedIdx + 1) % keys.length
-            : (rcSelectedIdx - 1 + keys.length) % keys.length;
-          renderReceipt();
-          return;
-        }
+        if (!keys.length) { if (key === "r") closeRc(); return; }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); rcSelectedIdx = e.key === "ArrowDown" ? (rcSelectedIdx + 1) % keys.length : (rcSelectedIdx - 1 + keys.length) % keys.length; renderReceipt(); return; }
         const activeKey = keys[rcSelectedIdx >= 0 ? rcSelectedIdx : 0];
-        if ((e.key === "+" || e.key === "=") && added[activeKey]) {
-          e.preventDefault();
-          added[activeKey].qty += e.shiftKey ? 5 : 1;
-          refreshAll();
-          return;
-        }
-        if (e.key === "-" && added[activeKey]) {
-          e.preventDefault();
-          const next = added[activeKey].qty - (e.shiftKey ? 5 : 1);
-          next <= 0 ? delete added[activeKey] : (added[activeKey].qty = next);
-          refreshAll();
-          return;
-        }
-        if (e.key === "Delete" && added[activeKey]) {
-          e.preventDefault();
-          delete added[activeKey];
-          refreshAll();
-          return;
-        }
+        if ((e.key === "+" || e.key === "=") && added[activeKey]) { e.preventDefault(); added[activeKey].qty += e.shiftKey ? 5 : 1; refreshAll(); return; }
+        if (e.key === "-" && added[activeKey]) { e.preventDefault(); const next = added[activeKey].qty - (e.shiftKey ? 5 : 1); next <= 0 ? delete added[activeKey] : (added[activeKey].qty = next); refreshAll(); return; }
+        if (e.key === "Delete" && added[activeKey]) { e.preventDefault(); delete added[activeKey]; refreshAll(); return; }
       }
-
       if (typing || aOpen) return;
-
-      if (e.key === "/") {
-        e.preventDefault();
-        closeRc(); closeKeys();
-        const s = document.getElementById("search");
-        if (s) s.focus();
-      } else if (e.key === "?") {
-        e.preventDefault();
-        kOpen ? closeKeys() : (closeRc(), openKeys());
-      } else if (e.key === "1") {
-        switchTab("wood");
-      } else if (e.key === "2") {
-        switchTab("item");
-      } else if (e.key === "3") {
-        switchTab("service");
-      } else if (key === "f") {
-        if (BULK_CYCLES[tab]) applyBulkOption(tab);
-      } else if (tab === "item" && key === "g") {
-        applyBulkOption("item", 0);
-      } else if (tab === "item" && key === "b") {
-        applyBulkOption("item", 1);
-      } else if (tab === "item" && key === "l") {
-        applyBulkOption("item", 2);
-      } else if (tab === "item" && key === "a") {
-        toggleShowAllItems();
-      } else if (key === "i") {
-        onlyCart = !onlyCart;
-        renderMain();
-      } else if (key === "r") {
-        rcOpen ? closeRc() : (closeKeys(), openRc());
-      } else if (key === "c") {
-        copyReceipt();
-      } else if (e.shiftKey && (e.key === "Backspace" || e.key === "Delete")) {
-        e.preventDefault();
-        added = Object.create(null);
-        refreshAll();
-        toast("Receipt cleared");
-      } else if (e.key === "[" || e.key === "]") {
-        const list = ["ALL", ...SECS[tab]];
-        if (list.length > 1) {
-          const i = list.indexOf(secFilter);
-          secFilter = list[(i + (e.key === "]" ? 1 : -1) + list.length) % list.length];
-          renderMain();
-        }
-      } else if ((e.key === "+" || e.key === "=" || e.key === "-") && !rcOpen && !kOpen) {
-        const focusCard = document.activeElement?.closest?.("[data-card]")?.dataset.card;
-        const targetId = focusCard || hoveredCardId;
-        if (targetId && BY_ID[targetId]) {
-          e.preventDefault();
-          const opt = activeOpt(BY_ID[targetId]);
-          const cur = opt ? (added[`${targetId}::${opt.key}`]?.qty || 0) : 0;
-          const step = e.shiftKey ? 5 : 1;
-          setQty(targetId, Math.max(0, cur + (e.key === "-" ? -step : step)));
-        }
+      if (e.key === "/") { e.preventDefault(); closeRc(); closeKeys(); const s = document.getElementById("search"); if (s) s.focus(); }
+      else if (e.key === "?") { e.preventDefault(); kOpen ? closeKeys() : (closeRc(), openKeys()); }
+      else if (e.key === "1") switchTab("wood");
+      else if (e.key === "2") switchTab("item");
+      else if (e.key === "3") switchTab("service");
+      else if (key === "f") { if (BULK_CYCLES[tab]) applyBulkOption(tab); }
+      else if (tab === "item" && key === "g") applyBulkOption("item", 0);
+      else if (tab === "item" && key === "b") applyBulkOption("item", 1);
+      else if (tab === "item" && key === "l") applyBulkOption("item", 2);
+      else if (tab === "item" && key === "a") toggleShowAllItems();
+      else if (key === "i") { onlyCart = !onlyCart; renderMain(); }
+      else if (key === "r") { rcOpen ? closeRc() : (closeKeys(), openRc()); }
+      else if (key === "c") copyReceipt();
+      else if (e.shiftKey && (e.key === "Backspace" || e.key === "Delete")) { e.preventDefault(); added = Object.create(null); refreshAll(); toast("Receipt cleared"); }
+      else if (e.key === "[" || e.key === "]") { const list = ["ALL", ...SECS[tab]]; if (list.length > 1) { const i = list.indexOf(secFilter); secFilter = list[(i + (e.key === "]" ? 1 : -1) + list.length) % list.length]; renderMain(); } }
+      else if ((e.key === "+" || e.key === "=" || e.key === "-") && !rcOpen && !kOpen) {
+        const targetId = document.activeElement?.closest?.("[data-card]")?.dataset.card || hoveredCardId;
+        if (targetId && BY_ID[targetId]) { e.preventDefault(); const opt = activeOpt(BY_ID[targetId]); const cur = opt ? (added[`${targetId}::${opt.key}`]?.qty || 0) : 0; setQty(targetId, Math.max(0, cur + (e.key === "-" ? -(e.shiftKey ? 5 : 1) : (e.shiftKey ? 5 : 1)))); }
       }
     });
 
     if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-
     updateSummary();
     renderMain();
   </script>
