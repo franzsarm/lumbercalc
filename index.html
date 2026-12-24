@@ -23,8 +23,10 @@
       gap: 6px;
       padding: 8px 10px;
       margin: 0 -10px 10px;
-      background: #090d16;
+      background: rgba(9, 13, 22, 0.96);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid #1e2d47;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
     }
     .header-top {
       display: flex;
@@ -32,8 +34,50 @@
       justify-content: space-between;
       gap: 8px;
       width: 100%;
+      min-height: 34px;
     }
     .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    #tabs {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      min-width: 0;
+    }
+    #tabs::-webkit-scrollbar { display: none; }
+    #tabs strong {
+      letter-spacing: 0.04em;
+      padding-right: 2px;
+      flex-shrink: 0;
+    }
+    #tabs .tab { flex-shrink: 0; }
+    #headerControls {
+      width: 100%;
+    }
+    #headerControls #receiptBtn {
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    @media (min-width: 680px) {
+      header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .header-top {
+        width: auto;
+        flex: 1 1 auto;
+        justify-content: flex-start;
+        gap: 12px;
+      }
+      #headerControls {
+        width: auto;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+      }
+      #headerControls #receiptBtn {
+        margin-left: 0;
+      }
+    }
     button, input, select {
       font: inherit;
       color: #f2f6fc;
@@ -51,9 +95,9 @@
     .acct-btn {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      min-height: 30px;
-      padding: 4px 10px;
+      gap: 6px;
+      min-height: 32px;
+      padding: 4px 11px;
       font-size: 0.78rem;
       font-weight: 700;
       border-radius: 999px;
@@ -62,7 +106,7 @@
       color: #e2e8f0;
       white-space: nowrap;
       flex-shrink: 0;
-      max-width: 150px;
+      max-width: 165px;
     }
     .acct-btn.signed-in {
       background: #0f2544;
