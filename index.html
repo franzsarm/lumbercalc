@@ -19,14 +19,19 @@
       top: 0;
       z-index: 10;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
       gap: 6px;
-      flex-wrap: wrap;
       padding: 8px 10px;
       margin: 0 -10px 10px;
       background: #090d16;
       border-bottom: 1px solid #1e2d47;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
     }
     .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     button, input, select {
@@ -41,6 +46,46 @@
     .green-btn { background: #22c55e; border-color: #22c55e; color: #05150b; }
     .amber-btn { background: #d97706; border-color: #f59e0b; color: #fff; }
     .red-btn { color: #f87171; }
+
+    /* Compact fixed account pill on the top-right */
+    .acct-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 30px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border-radius: 999px;
+      background: #10192b;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      white-space: nowrap;
+      flex-shrink: 0;
+      max-width: 150px;
+    }
+    .acct-btn.signed-in {
+      background: #0f2544;
+      border-color: #3b82f6;
+      color: #bfdbfe;
+    }
+    .acct-btn .acct-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+    }
+    .acct-btn.signed-in .acct-dot {
+      background: #4ade80;
+      box-shadow: 0 0 6px rgba(74, 222, 128, 0.7);
+    }
+    .acct-btn .acct-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     @media (hover: none) and (pointer: coarse) {
       body:not(.has-hw-keys) #keysBtn { display: none; }
     }
@@ -221,6 +266,29 @@
       padding: 6px 10px;
       background: #000;
     }
+    .acct-profile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      background: #0d1524;
+      border: 1px solid #1d2d4a;
+      border-radius: 8px;
+    }
+    .acct-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 800;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
     .auth-err { font-size: 0.84rem; color: #f87171; min-height: 1.1em; }
     .rc-item {
       display: flex;
@@ -278,15 +346,20 @@
 </head>
 <body>
   <header>
-    <div class="row" id="tabs">
-      <strong>LT2</strong>
-      <button type="button" class="tab active" data-tab="wood">Wood</button>
-      <button type="button" class="tab" data-tab="item">Item</button>
-      <button type="button" class="tab" data-tab="service">Service</button>
+    <div class="header-top">
+      <div class="row" id="tabs">
+        <strong>LT2</strong>
+        <button type="button" class="tab active" data-tab="wood">Wood</button>
+        <button type="button" class="tab" data-tab="item">Item</button>
+        <button type="button" class="tab" data-tab="service">Service</button>
+      </div>
+      <button type="button" id="authBtn" class="acct-btn" title="Account">
+        <span class="acct-dot"></span>
+        <span class="acct-name">Login</span>
+      </button>
     </div>
     <div class="row" id="headerControls">
       <button type="button" id="keysBtn" title="Keyboard Shortcuts (?)">Keys</button>
-      <button type="button" id="authBtn">Login</button>
       <button type="button" class="green-btn" id="receiptBtn">Receipt (0)</button>
     </div>
   </header>
@@ -325,7 +398,7 @@
   <div class="modal-bg" id="authModal">
     <div class="modal">
       <div class="row" style="justify-content:space-between;">
-        <strong id="authTitle">Login</strong>
+        <strong id="authTitle">Account</strong>
         <button type="button" id="closeAuth">✕</button>
       </div>
       <div id="authContent"></div>
@@ -429,7 +502,6 @@
       glorbitems: ["i-glorb-axe", "i-glorbbag", "i-worms", "i-sand", "i-lightbulb"]
     };
 
-    // Updated from LT2 Pricing Guide screenshots (midpoint values; N/A or Not sold often enough -> null/0)
     const ENTRIES = [
       { id: "w-phantom", tab: "wood", section: "WOODS", tag: "Unique", name: "Phantom", uncut: 1250000, cut1x1: 1600000 },
       { id: "w-bluespruce", tab: "wood", section: "WOODS", tag: "Seasonal", name: "Blue Spruce", uncut: 4300000, cut1x1: 1700000 },
@@ -981,33 +1053,44 @@
       `).join("");
     }
 
+    function renderAuthButton() {
+      const authBtn = document.getElementById("authBtn");
+      const nameSpan = authBtn.querySelector(".acct-name");
+      if (currentUser) {
+        nameSpan.textContent = currentUser;
+        authBtn.classList.add("signed-in");
+        authBtn.title = `Account: ${currentUser}`;
+      } else {
+        nameSpan.textContent = "Login";
+        authBtn.classList.remove("signed-in");
+        authBtn.title = "Login / Create Account";
+      }
+    }
+
     function renderHeaderControls() {
+      renderAuthButton();
       const cfg = BULK_CYCLES[tab], chosen = currentBulkOption(tab);
       const bulkBtn = cfg && chosen ? `<button type="button" id="headerBulkBtn">${esc(cfg.prefix)}: ${esc(chosen.label)}</button>` : "";
       const showAllBtn = tab === "item" ? `<button type="button" id="showAllBtn" class="${showAllItems ? "active" : ""}">Show All</button>` : "";
-      const editPricesBtn = currentUser
-        ? `<button type="button" id="editPricesBtn" class="${editPricesMode ? "amber-btn" : ""}">${editPricesMode ? "Done Editing" : "Edit Prices"}</button>`
+      const doneEditBtn = (currentUser && editPricesMode)
+        ? `<button type="button" id="doneEditBtn" class="amber-btn">Done Editing</button>`
         : "";
       const box = document.getElementById("headerControls");
       const receiptBtn = document.getElementById("receiptBtn");
       const keysBtn = document.getElementById("keysBtn");
-      const authBtn = document.getElementById("authBtn");
-      authBtn.textContent = currentUser ? currentUser : "Login";
-      authBtn.classList.toggle("active", !!currentUser);
-      box.innerHTML = `${bulkBtn}${showAllBtn}${editPricesBtn}`;
+      box.innerHTML = `${bulkBtn}${showAllBtn}${doneEditBtn}`;
       box.appendChild(keysBtn);
-      box.appendChild(authBtn);
       box.appendChild(receiptBtn);
       const hBulk = document.getElementById("headerBulkBtn");
       if (hBulk) hBulk.addEventListener("click", () => applyBulkOption(tab));
       const sAll = document.getElementById("showAllBtn");
       if (sAll) sAll.addEventListener("click", toggleShowAllItems);
-      const eBtn = document.getElementById("editPricesBtn");
-      if (eBtn) eBtn.addEventListener("click", () => {
-        editPricesMode = !editPricesMode;
+      const dBtn = document.getElementById("doneEditBtn");
+      if (dBtn) dBtn.addEventListener("click", () => {
+        editPricesMode = false;
         renderHeaderControls();
         renderList();
-        toast(editPricesMode ? "Edit prices mode ON" : "Prices saved");
+        toast("Prices saved");
       });
     }
 
@@ -1063,10 +1146,16 @@
       const content = document.getElementById("authContent");
       if (currentUser) {
         const overrideCount = Object.keys(getUserPrices()).length;
+        const initial = currentUser.charAt(0).toUpperCase();
         title.textContent = "Account";
         content.innerHTML = `
-          <div>Signed in as <strong>${esc(currentUser)}</strong></div>
-          <div class="meta">Custom prices saved: ${overrideCount}</div>
+          <div class="acct-profile">
+            <div class="acct-avatar">${esc(initial)}</div>
+            <div>
+              <div><strong>${esc(currentUser)}</strong></div>
+              <div class="meta">Custom prices saved: ${overrideCount}</div>
+            </div>
+          </div>
           <div class="row">
             <button type="button" class="amber-btn" style="flex:1;" id="authToggleEdit">${editPricesMode ? "Done Editing Prices" : "Edit Prices"}</button>
             <button type="button" class="red-btn" style="flex:1;" id="authResetPrices">Reset All Prices</button>
@@ -1078,6 +1167,7 @@
           closeAuth();
           renderHeaderControls();
           renderList();
+          toast(editPricesMode ? "Edit prices mode ON" : "Prices saved");
         });
         document.getElementById("authResetPrices").addEventListener("click", () => {
           resetAllUserPrices();
