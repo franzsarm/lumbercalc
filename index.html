@@ -1286,27 +1286,31 @@
     });
 
     function copyReceipt() {
-      const entries = Object.values(added);
-      if (!entries.length) return toast("Nothing to copy");
-      const groups = new Map();
-      let total = 0;
-      for (const e of entries) {
-        const line = e.unitPrice * e.qty;
-        total += line;
-        const label = e.optionLabel || e.tag || "";
-        const each = e.qty >= 2 ? ` (ea.${fmt(e.unitPrice).slice(1)})` : "";
-        if (!groups.has(label)) groups.set(label, []);
-        groups.get(label).push(`> ${e.qty}x ${e.name.toLowerCase()}${each} = ${fmt(line)}`);
-      }
-      const out = ["**Receipt**"];
-      for (const [label, lines] of groups) {
-        out.push(...lines);
-        if (label) out.push(`__${label}__`);
-      }
-      out.push(`-# total: ${fmt(total)}`);
-      navigator.clipboard?.writeText(out.join("\n")).catch(() => {});
-      toast("Copied");
-    }
+  const entries = Object.values(added);
+  if (!entries.length) return toast("Nothing to copy");
+
+  const groups = new Map();
+  let total = 0;
+
+  for (const e of entries) {
+    const line = e.unitPrice * e.qty;
+    total += line;
+    const label = e.optionLabel || e.tag || "";
+    const each = e.qty >= 2 ? ` (@${fmt(e.unitPrice).slice(1)})` : "";
+    if (!groups.has(label)) groups.set(label, []);
+    groups.get(label).push(`> ${e.qty}x ${e.name.toLowerCase()}${each} = ${fmt(line)}`);
+  }
+
+  const out = ["**Receipt**"];
+  for (const [label, lines] of groups) {
+    out.push(...lines);
+    if (label) out.push(`__${label}__`);
+  }
+  out.push(`**total: ${fmt(total)}**`);
+
+  navigator.clipboard?.writeText(out.join("\n")).catch(() => {});
+  toast("Copied");
+}
 
     function toast(msg) {
       const t = document.getElementById("toast");
